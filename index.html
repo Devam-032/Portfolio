@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:88px}
+  body{margin:0;background:#0a0a0b;color:#e7e7e3;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased;--ac:#8a8a85}
+  ::selection{background:#f2f2ee;color:#0a0a0b}
+  a{color:inherit;text-decoration:none}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  @keyframes scanmove{0%{transform:translateY(-12vh)}100%{transform:translateY(112vh)}}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#26262a}
+  ::-webkit-scrollbar-track{background:#0a0a0b}
+  [data-reveal]{transform:translateY(24px)}
+  [data-reveal][data-shown]{transform:translateY(0);transition:transform .7s cubic-bezier(.16,.84,.34,1)}
+  .nav{flex-wrap:wrap;row-gap:8px}
+  @media (max-width:1080px){ .nav-links{display:none !important} }
+  @media (max-width:560px){ .nav-theme-label{display:none} .nav{padding-left:16px;padding-right:16px} }
+</style>
+</helmet>
+<div ref="{{ rootRef }}" style="position:relative;overflow:hidden;background:#0a0a0b;--ac:{{ accentColor }}">
+
+
+  <!-- scanline / grain overlay -->
+  <sc-if value="{{ showScanlines }}" hint-placeholder-val="{{ true }}">
+  <div style="position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.014) 0 1px,transparent 1px 3px);mix-blend-mode:overlay"></div>
+  <div style="position:fixed;left:0;right:0;height:14vh;pointer-events:none;z-index:60;background:linear-gradient(180deg,transparent,rgba(255,255,255,.025),transparent);animation:scanmove 7.5s linear infinite"></div>
+  </sc-if>
+  <div style="position:fixed;inset:0;pointer-events:none;z-index:61;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)"></div>
+
+  <!-- NAV -->
+  <nav class="nav" style="position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:8px 24px;background:rgba(10,10,11,.72);backdrop-filter:blur(10px);border-bottom:1px solid #1a1a1d">
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px">
+      <span style="width:9px;height:9px;border-radius:50%;background:var(--ac);box-shadow:0 0 10px var(--ac)"></span>
+      <span style="color:#6e6e69">Devam@portfolio</span><span style="color:#3a3a3e">:</span><span style="color:#b7b7b2">~$</span>
+    </div>
+    <div class="nav-links" style="display:flex;align-items:center;gap:26px;font-size:13px">
+      <a href="#about" style="color:#8a8a85" style-hover="color:#f2f2ee">./about</a>
+      <a href="#skills" style="color:#8a8a85" style-hover="color:#f2f2ee">./skills</a>
+      <a href="#experience" style="color:#8a8a85" style-hover="color:#f2f2ee">./experience</a>
+      <a href="#work" style="color:#8a8a85" style-hover="color:#f2f2ee">./projects</a>
+      <a href="#contact" style="color:#8a8a85" style-hover="color:#f2f2ee">./contact</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:#6e6e69">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="nav-theme-label" style="color:#4a4a4e">theme</span>
+        <button onClick="{{ setAccentMono }}" title="mono" style="width:15px;height:15px;border-radius:50%;border:1px solid #3a3a3e;background:#8a8a85;cursor:pointer;padding:0" style-hover="border-color:#f2f2ee"></button>
+        <button onClick="{{ setAccentGreen }}" title="phosphor green" style="width:15px;height:15px;border-radius:50%;border:1px solid #3a3a3e;background:#7da27d;cursor:pointer;padding:0" style-hover="border-color:#f2f2ee"></button>
+        <button onClick="{{ setAccentAmber }}" title="amber" style="width:15px;height:15px;border-radius:50%;border:1px solid #3a3a3e;background:#caa45d;cursor:pointer;padding:0" style-hover="border-color:#f2f2ee"></button>
+        <button onClick="{{ toggleScan }}" title="toggle CRT scanlines" style="font:11px ui-monospace,monospace;color:#8a8a85;background:transparent;border:1px solid #2c2c30;border-radius:5px;padding:3px 8px;cursor:pointer;margin-left:4px" style-hover="border-color:#56565c;color:#f2f2ee">{{ scanLabel }}</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)"></span>
+        <span style="color:#8a8a85" ref="{{ clockRef }}">--:--:--</span>
+        <span>IST</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section style="max-width:1180px;margin:0 auto;padding:64px 24px 40px">
+    <div data-reveal style=";border:1px solid #26262a;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.014);box-shadow:0 40px 120px -40px rgba(0,0,0,.8)">
+      <!-- title bar -->
+      <div style="display:flex;align-items:center;gap:14px;height:46px;padding:0 16px;border-bottom:1px solid #1c1c1f;background:rgba(255,255,255,.018)">
+        <div style="display:flex;gap:8px">
+          <span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span>
+          <span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span>
+        </div>
+        <div style="flex:1;text-align:center;font-size:12px;color:#6e6e69">devam-shah — ~/portfolio — zsh — 120×32</div>
+        <div style="width:54px"></div>
+      </div>
+      <!-- body -->
+      <div style="display:grid;grid-template-columns:1.35fr .85fr;min-height:440px">
+        <div style="padding:44px 48px;display:flex;flex-direction:column;justify-content:center">
+          <div style="font-size:14px;color:#6e6e69">$ whoami</div>
+          <h1 style="margin:8px 0 0;font-size:clamp(42px,6.6vw,78px);font-weight:800;letter-spacing:-.03em;line-height:.96;color:#f4f4f0">Devam Shah</h1>
+          <div style="margin-top:26px;font-size:14px;color:#6e6e69">$ cat ~/role.txt</div>
+          <p style="margin:8px 0 0;font-size:clamp(15px,1.7vw,20px);color:#cfcfc9;line-height:1.5">Senior Software Engineer<span style="color:#6e6e69"> · </span>Autonomous Systems<br><span style="color:#8a8a85;font-size:.85em">Control · State Estimation · Sensor Fusion · Motion Planning</span></p>
+          <div style="margin-top:26px;font-size:14px;color:#6e6e69">$ ./focus --now</div>
+          <p style="margin:8px 0 0;font-size:clamp(15px,1.6vw,19px);color:#f2f2ee;min-height:1.5em;line-height:1.5"><span style="color:#6e6e69">&gt;&nbsp;</span><span ref="{{ typedRef }}"></span><span style="display:inline-block;margin-left:2px;color:var(--ac);animation:blink 1.05s steps(1) infinite">▋</span></p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:34px">
+            <a href="assets/Devam-Shah-Resume.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#f2f2ee;background:rgba(255,255,255,.04);transition:all .2s" style-hover="border-color:#56565c;background:rgba(255,255,255,.08);transform:translateY(-2px)"><span style="color:var(--ac)">↧</span> resume.pdf</a>
+            <a href="https://github.com/Devam-032" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">↗ github</a>
+            <a href="https://linkedin.com/in/devam-shah-0a8918227" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">↗ linkedin</a>
+            <a href="mailto:devamwork01@gmail.com" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">✉ email</a>
+          </div>
+        </div>
+        <!-- photo -->
+        <div style="position:relative;border-left:1px solid #1c1c1f;background:rgba(255,255,255,.01);display:flex;align-items:center;justify-content:center;padding:28px">
+          <div style="position:relative;width:100%;max-width:330px;aspect-ratio:1">
+            <img src="assets/headshot.webp" alt="Devam Shah" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;filter:contrast(1.03) saturate(1.02);display:block">
+            <span style="position:absolute;top:-1px;left:-1px;width:14px;height:14px;border-top:2px solid #56565c;border-left:2px solid #56565c"></span>
+            <span style="position:absolute;top:-1px;right:-1px;width:14px;height:14px;border-top:2px solid #56565c;border-right:2px solid #56565c"></span>
+            <span style="position:absolute;bottom:-1px;left:-1px;width:14px;height:14px;border-bottom:2px solid #56565c;border-left:2px solid #56565c"></span>
+            <span style="position:absolute;bottom:-1px;right:-1px;width:14px;height:14px;border-bottom:2px solid #56565c;border-right:2px solid #56565c"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- stats strip -->
+    <div data-reveal data-reveal-delay="120" style=";display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:18px;border:1px solid #1c1c1f;border-radius:10px;overflow:hidden;background:#1c1c1f">
+      <div style="padding:22px 24px;background:#0c0c0d"><div style="font-size:32px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">mm</div><div style="font-size:12px;color:#6e6e69;margin-top:4px">lateral accuracy · from 40–50&nbsp;cm error</div></div>
+      <div style="padding:22px 24px;background:#0c0c0d"><div style="font-size:32px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">2</div><div style="font-size:12px;color:#6e6e69;margin-top:4px">patent filings · in process</div></div>
+      <div style="padding:22px 24px;background:#0c0c0d"><div style="font-size:32px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">5</div><div style="font-size:12px;color:#6e6e69;margin-top:4px">agent LLM validation pipeline</div></div>
+      <div style="padding:22px 24px;background:#0c0c0d"><div style="font-size:32px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">1st</div><div style="font-size:12px;color:#6e6e69;margin-top:4px">national · GUJCOST Robofest</div></div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" style="max-width:1180px;margin:0 auto;padding:96px 24px">
+    <div data-reveal style=";margin-bottom:44px">
+      <div style="font-size:13px;color:#6e6e69;letter-spacing:.04em">// 01 — about</div>
+      <h2 style="margin:12px 0 0;font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0;max-width:760px;text-wrap:balance">I build the algorithms that move vehicles — and prove them on real hardware.</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1.4fr .9fr;gap:48px;align-items:start">
+      <div data-reveal data-reveal-delay="80" style="">
+        <p style="font-size:16px;line-height:1.85;color:#c4c4be;margin:0 0 18px">I'm an autonomous-systems engineer focused on the <span style="color:#f2f2ee">control, estimation and planning</span> stack that sits between sensors and motion. At KPIT I own algorithms for a Level&nbsp;2 autonomous parking system — taking lateral positioning from <span style="color:#f2f2ee">40–50&nbsp;cm error down to millimeter-level accuracy</span> on vehicle hardware.</p>
+        <p style="font-size:16px;line-height:1.85;color:#c4c4be;margin:0">My work spans multi-sensor fusion (EKF over twin IMUs, wheel-speed + IMU pose estimation), trajectory tracking (Stanley, LQR), and motion planning from raw LaserScan — plus a growing interest in <span style="color:#f2f2ee">agentic AI for automotive safety validation</span>. I care about formulations that are mathematically clean and survive contact with the real world.</p>
+      </div>
+      <div data-reveal data-reveal-delay="160" style=";border:1px solid #1c1c1f;border-radius:10px;padding:24px;background:rgba(255,255,255,.012)">
+        <div style="font-size:12px;color:#6e6e69;margin-bottom:16px">$ cat ~/education.txt</div>
+        <div style="font-size:15px;color:#f2f2ee;font-weight:600;line-height:1.4">B.Tech, Electrical Engineering</div>
+        <div style="font-size:13px;color:#8a8a85;margin-top:4px">SVNIT Surat · Gujarat</div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#8a8a85;margin-top:14px;padding-top:14px;border-top:1px solid #1c1c1f"><span>CGPA</span><span style="color:#f2f2ee">8.32</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;color:#8a8a85;margin-top:8px"><span>Graduated</span><span style="color:#f2f2ee">May 2025</span></div>
+        <div style="font-size:12px;color:#6e6e69;margin-top:16px;line-height:1.6">Coursework: Robotics · Control Systems · Signal Processing</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" style="max-width:1180px;margin:0 auto;padding:40px 24px 96px">
+    <div data-reveal style=";margin-bottom:44px">
+      <div style="font-size:13px;color:#6e6e69;letter-spacing:.04em">// 02 — skills</div>
+      <h2 style="margin:12px 0 0;font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0">The stack I work in</h2>
+    </div>
+    <div data-reveal data-reveal-delay="60" style=";display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+
+      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+        <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Control &amp; Estimation</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Control Theory</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">State Estimation</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">EKF</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Twin-IMU Fusion</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Stanley</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">LQR</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Pose Estimation</span>
+        </div>
+      </div>
+
+      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+        <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Planning</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Motion Planning</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Trajectory Tracking</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">A*</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Dijkstra</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">BFS</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Occupancy Grid Mapping</span>
+        </div>
+      </div>
+
+      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+        <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Autonomy &amp; Vehicle Dynamics</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">L2 ADAS</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Autonomous Parking</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">7-DOF Modeling</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Dynamic Bicycle Model</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Chassis Systems</span>
+        </div>
+      </div>
+
+      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+        <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Robotics Software</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">ROS</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">ROS 2 Humble</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Gazebo</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">RViz2</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">CARLA 0.9.14</span>
+        </div>
+      </div>
+
+      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+        <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Model-Based Dev &amp; Agentic AI</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">MATLAB</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Simulink</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">MIL/SIL</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">LangGraph</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">ChromaDB (RAG)</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Behave (BDD)</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">LLaMA · Qwen</span>
+        </div>
+      </div>
+
+      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+        <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Languages, Hardware &amp; Tools</div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px">
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Python</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">C++</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">C</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">LiDAR</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">6-DOF IMU</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Jetson Nano</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Raspberry Pi</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Git</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Altium</span>
+          <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">SolidWorks</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" style="max-width:1180px;margin:0 auto;padding:40px 24px 96px">
+    <div data-reveal style=";margin-bottom:48px">
+      <div style="font-size:13px;color:#6e6e69;letter-spacing:.04em">// 03 — experience</div>
+      <h2 style="margin:12px 0 0;font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0">Where I've shipped</h2>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0;border-left:1px solid #26262a;margin-left:6px">
+
+      <div data-reveal style=";position:relative;padding:0 0 48px 36px">
+        <span style="position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--ac);box-shadow:0 0 12px var(--ac)"></span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
+          <div style="font-size:18px;font-weight:700;color:#f4f4f0">Senior Software Engineer <span style="color:#6e6e69;font-weight:500">— Autonomous Systems</span></div>
+          <div style="font-size:13px;color:#8a8a85">Sep 2025 — Present</div>
+        </div>
+        <div style="font-size:13px;color:#8a8a85;margin-top:4px">KPIT Technologies · Bengaluru, India</div>
+        <ul style="margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Sole designer/developer of a heading-based lateral control algorithm for a Level&nbsp;2 autonomous parking system — validated on vehicle hardware, improving lateral precision from <span style="color:#f2f2ee">40–50&nbsp;cm error to millimeter-level</span>.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Built a multi-sensor fusion algorithm for real-time vehicle pose estimation (wheel-speed sensors + IMU) — deployed on vehicle hardware as a standalone feature at mm-level accuracy.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Architected a 5-agent LangGraph validation pipeline (ChromaDB RAG over ISO standards, Behave BDD, ctypes↔MATLAB bridge, local LLaMA&nbsp;3.1 / Qwen) for automotive safety requirements.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Offshore vehicle testing — defined protocols, designed scenarios, and tuned parameters for autonomous parking maneuvers.</li>
+        </ul>
+      </div>
+
+      <div data-reveal style=";position:relative;padding:0 0 48px 36px">
+        <span style="position:absolute;left:-6px;top:5px;width:11px;height:11px;border-radius:50%;background:#0a0a0b;border:2px solid #56565c"></span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
+          <div style="font-size:18px;font-weight:700;color:#f4f4f0">Software Engineering Intern <span style="color:#6e6e69;font-weight:500">— Autonomous Systems</span></div>
+          <div style="font-size:13px;color:#8a8a85">Jan 2025 — Aug 2025</div>
+        </div>
+        <div style="font-size:13px;color:#8a8a85;margin-top:4px">KPIT Technologies · Bengaluru, India</div>
+        <ul style="margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Independently developed an inertial sensor fusion algorithm (EKF over twin 6-DOF IMUs) for vehicle state estimation — owned design, math formulation, MATLAB testing &amp; customer presentations; led to a <span style="color:#f2f2ee">patent filing (in process)</span>.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Contributed to an Integrated Vehicle Motion Control algorithm via edge-case analysis &amp; bug resolution across the control pipeline — supporting a <span style="color:#f2f2ee">second patent filing</span>.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Hands-on with 7-DOF vehicle dynamics modeling and automotive-grade MIL/SIL validation under production standards.</li>
+        </ul>
+      </div>
+
+      <div data-reveal style=";position:relative;padding:0 0 8px 36px">
+        <span style="position:absolute;left:-6px;top:5px;width:11px;height:11px;border-radius:50%;background:#0a0a0b;border:2px solid #56565c"></span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
+          <div style="font-size:18px;font-weight:700;color:#f4f4f0">Research Intern <span style="color:#6e6e69;font-weight:500">— Robotics Lab</span></div>
+          <div style="font-size:13px;color:#8a8a85">May 2024 — Jul 2024</div>
+        </div>
+        <div style="font-size:13px;color:#8a8a85;margin-top:4px">IIT Madras · Prof. Bijo Sebastian · Chennai, India</div>
+        <ul style="margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Built an EKF-based localization algorithm for an indoor mobile robot — odometry prediction + LiDAR correction for reliable real-time pose estimation.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>End-to-end validation in ROS + Gazebo, deployed on hardware.</li>
+          <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Designed a custom PCB integrating microcontroller interfaces — cut hardware integration errors by <span style="color:#f2f2ee">15%</span>.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="work" style="max-width:1180px;margin:0 auto;padding:40px 24px 96px">
+    <div data-reveal style=";margin-bottom:44px">
+      <div style="font-size:13px;color:#6e6e69;letter-spacing:.04em">// 04 — projects</div>
+      <h2 style="margin:12px 0 0;font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0">Selected work</h2>
+      <p style="margin:12px 0 0;font-size:13px;color:#6e6e69">drag a GIF or screenshot onto any slot to embed it — it persists.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:22px">
+
+      <!-- project 1 -->
+      <div data-reveal style=";display:grid;grid-template-columns:minmax(220px,0.82fr) 1.55fr;align-items:stretch;border:1px solid #1c1c1f;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.012);transition:border-color .3s" style-hover="border-color:#33333a">
+        <div style="position:relative;background:#0c0c0d;border-right:1px solid #1c1c1f;display:flex;align-items:center;justify-content:center;padding:24px">
+          <div style="position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid #1c1c1f">
+            <img src="assets/scan-to-plan.gif" alt="TurtleBot3 scan-to-plan pipeline demo in Gazebo and RViz2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+            <div style="position:absolute;top:8px;left:8px;font-size:10px;color:#cfcfc9;background:rgba(10,10,11,.78);padding:2px 7px;border-radius:3px">demo_01.gif</div>
+          </div>
+        </div>
+        <div style="padding:30px 34px;display:flex;flex-direction:column">
+          <div style="font-size:12px;color:#6e6e69">PROJECT_01</div>
+          <h3 style="margin:8px 0 0;font-size:23px;font-weight:700;color:#f4f4f0;letter-spacing:-.01em">TurtleBot3 Scan-to-Plan Pipeline</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">C++</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">ROS 2 Humble</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">Gazebo</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">No Nav2</span>
+          </div>
+          <ul style="margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px">
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Full perception-to-control pipeline from scratch: LaserScan → probabilistic log-odds occupancy grid via Bresenham ray tracing, gradient-cost BFS inflation for clearance.</li>
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>BFS / Dijkstra / A* planners on a 500×500 grid (0.02&nbsp;m); RDP path smoothing removes grid jitter before controller handoff.</li>
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Closed the loop with a Stanley tracker + curvature speed scaling; live RViz2 goal updates replan A* instantly.</li>
+          </ul>
+          <div style="display:flex;gap:10px;margin-top:auto;padding-top:22px">
+            <a href="https://github.com/Devam-032/scan-to-plan-ros2" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#f2f2ee;transition:all .2s" style-hover="border-color:#56565c;background:rgba(255,255,255,.06)">↗ GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- project 2 -->
+      <div data-reveal style=";display:grid;grid-template-columns:1.55fr minmax(220px,0.82fr);align-items:stretch;border:1px solid #1c1c1f;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.012);transition:border-color .3s" style-hover="border-color:#33333a">
+        <div style="position:relative;background:#0c0c0d;border-left:1px solid #1c1c1f;order:2;display:flex;align-items:center;justify-content:center;padding:24px">
+          <div style="position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid #1c1c1f">
+            <video ref="{{ carlaVideoRef }}" src="assets/carla-control.mp4" autoplay muted="{{ true }}" loop="{{ true }}" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></video>
+            <div style="position:absolute;top:8px;left:8px;font-size:10px;color:#cfcfc9;background:rgba(10,10,11,.78);padding:2px 7px;border-radius:3px">demo_02.mp4</div>
+          </div>
+        </div>
+        <div style="padding:30px 34px;display:flex;flex-direction:column;order:1">
+          <div style="font-size:12px;color:#6e6e69">PROJECT_02</div>
+          <h3 style="margin:8px 0 0;font-size:23px;font-weight:700;color:#f4f4f0;letter-spacing:-.01em">CARLA + ROS 2 Lateral Control Stack</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">Python</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">ROS 2</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">CARLA 0.9.14</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">Stanley · LQR</span>
+          </div>
+          <ul style="margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px">
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Service-based trajectory generation &amp; execution in ROS 2 with world-to-ego frame transforms for repeatable lateral-control evaluation in CARLA.</li>
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Rigorous Stanley (geometric) vs LQR (dynamic bicycle + curvature feedforward) comparison under identical conditions, quantified via offline plotting.</li>
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>A clean reference for how vehicle-dynamics assumptions &amp; control structure affect tracking across speeds and curvatures.</li>
+          </ul>
+          <div style="display:flex;gap:10px;margin-top:auto;padding-top:22px">
+            <a href="https://github.com/Devam-032/carla-control-ws" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#f2f2ee;transition:all .2s" style-hover="border-color:#56565c;background:rgba(255,255,255,.06)">↗ GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- project 3 -->
+      <div data-reveal style=";display:grid;grid-template-columns:minmax(220px,0.82fr) 1.55fr;align-items:stretch;border:1px solid #1c1c1f;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.012);transition:border-color .3s" style-hover="border-color:#33333a">
+        <div style="position:relative;background:#0c0c0d;border-right:1px solid #1c1c1f;display:flex;align-items:center;justify-content:center;padding:24px">
+          <div style="position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid #1c1c1f">
+            <img src="assets/ekf-localization.png" alt="EKF cylinder-landmark localization visualized in RViz2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+            <div style="position:absolute;top:8px;left:8px;font-size:10px;color:#cfcfc9;background:rgba(10,10,11,.78);padding:2px 7px;border-radius:3px">rviz2 · /estimated_cylinder_markers</div>
+          </div>
+        </div>
+        <div style="padding:30px 34px;display:flex;flex-direction:column">
+          <div style="font-size:12px;color:#6e6e69">PROJECT_03</div>
+          <h3 style="margin:8px 0 0;font-size:23px;font-weight:700;color:#f4f4f0;letter-spacing:-.01em">EKF Landmark Localization (ROS 2)</h3>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:14px">
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">ROS 2 Humble</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">Gazebo</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">RViz2</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">EKF</span>
+            <span style="font-size:11px;color:#8a8a85;border:1px solid #26262a;border-radius:5px;padding:4px 9px;white-space:nowrap">LiDAR</span>
+          </div>
+          <ul style="margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px">
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>EKF localization for a TurtleBot3: an odometry-driven prediction step fused with LiDAR cylinder-landmark observations as the correction step for real-time pose estimation.</li>
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Detects cylindrical landmarks from LaserScan and fuses range–bearing measurements to correct accumulated odometry drift; estimated landmarks (/estimated_cylinder_markers) and robot path shown live in RViz2.</li>
+            <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Built and validated end-to-end in ROS 2 Humble + Gazebo against the diff-drive controller and ground-truth pose.</li>
+          </ul>
+          <div style="display:flex;gap:10px;margin-top:auto;padding-top:22px">
+            <a href="https://github.com/Devam-032" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#f2f2ee;transition:all .2s" style-hover="border-color:#56565c;background:rgba(255,255,255,.06)">↗ GitHub</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- competitions -->
+    <div data-reveal style=";margin-top:48px">
+      <div style="font-size:13px;color:#6e6e69;margin-bottom:18px">$ ls ~/competitions</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+        <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012)">
+          <div style="font-size:30px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">1<span style="font-size:16px;color:#8a8a85">st</span></div>
+          <div style="font-size:14px;color:#f2f2ee;font-weight:600;margin-top:10px">GUJCOST-Robofest 3.0</div>
+          <div style="font-size:12px;color:#6e6e69;margin-top:6px;line-height:1.5">Led the winning team designing a stable autonomous rover. Ranked 1st nationally. · Dec 2023</div>
+        </div>
+        <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012)">
+          <div style="font-size:30px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">5<span style="font-size:16px;color:#8a8a85">th</span></div>
+          <div style="font-size:14px;color:#f2f2ee;font-weight:600;margin-top:10px">Mission Chandra · ISRO</div>
+          <div style="font-size:12px;color:#6e6e69;margin-top:6px;line-height:1.5">Autonomous rover with LiDAR for mapping &amp; obstacle avoidance. Final-stage. · Aug 2023</div>
+        </div>
+        <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012)">
+          <div style="font-size:30px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">12<span style="font-size:16px;color:#8a8a85">th</span></div>
+          <div style="font-size:14px;color:#f2f2ee;font-weight:600;margin-top:10px">International Rover Challenge</div>
+          <div style="font-size:12px;color:#6e6e69;margin-top:6px;line-height:1.5">Conceptualized an astronaut-assistive rover. Ranked 12th internationally. · Jan 2023</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" style="max-width:1180px;margin:0 auto;padding:40px 24px 80px">
+    <div data-reveal style=";border:1px solid #26262a;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.014)">
+      <div style="display:flex;align-items:center;gap:14px;height:46px;padding:0 16px;border-bottom:1px solid #1c1c1f;background:rgba(255,255,255,.018)">
+        <div style="display:flex;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span><span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span><span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span></div>
+        <div style="flex:1;text-align:center;font-size:12px;color:#6e6e69">~/connect</div>
+        <div style="width:54px"></div>
+      </div>
+      <div style="padding:56px 48px">
+        <div style="font-size:14px;color:#6e6e69">$ ./connect --with devam</div>
+        <h2 style="margin:14px 0 0;font-size:clamp(30px,5vw,56px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0;line-height:1.05;text-wrap:balance">Let's build something<br>that moves.</h2>
+        <p style="margin:18px 0 0;font-size:15px;color:#8a8a85;max-width:540px;line-height:1.7">Open to senior algorithm &amp; software roles in autonomous driving and robotics. The fastest way to reach me is email.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:34px">
+          <a href="mailto:devamwork01@gmail.com" style="display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border:1px solid #f2f2ee;border-radius:7px;font-size:14px;color:#0a0a0b;background:#f2f2ee;font-weight:600;transition:all .2s" style-hover="background:#cfcfc9;border-color:#cfcfc9;transform:translateY(-2px)">✉ devamwork01@gmail.com</a>
+          <a href="tel:+918320680017" style="display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border:1px solid #2c2c30;border-radius:7px;font-size:14px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">☎ +91 83206 80017</a>
+          <a href="https://github.com/Devam-032" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border:1px solid #2c2c30;border-radius:7px;font-size:14px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">↗ GitHub</a>
+          <a href="https://linkedin.com/in/devam-shah-0a8918227" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border:1px solid #2c2c30;border-radius:7px;font-size:14px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">↗ LinkedIn</a>
+          <a href="assets/Devam-Shah-Resume.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:13px 20px;border:1px solid #2c2c30;border-radius:7px;font-size:14px;color:#cfcfc9;transition:all .2s" style-hover="border-color:#56565c;color:#f2f2ee;transform:translateY(-2px)">↧ Résumé</a>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:28px;font-size:12px;color:#56565c">
+      <div>© 2026 Devam Shah · Bengaluru, India</div>
+      <div>built in the terminal — <span style="color:var(--ac)">●</span> available for work</div>
+    </div>
+  </section>
+
+</div>
+
+<template id="__bundler_thumbnail" data-bg-color="#0a0a0b">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0a0a0b"/>
+    <rect x="320" y="250" width="560" height="300" rx="14" fill="none" stroke="#2c2c30" stroke-width="3"/>
+    <circle cx="356" cy="288" r="7" fill="#33333a"/>
+    <circle cx="380" cy="288" r="7" fill="#33333a"/>
+    <circle cx="404" cy="288" r="7" fill="#33333a"/>
+    <text x="360" y="420" font-family="ui-monospace, monospace" font-size="64" font-weight="800" fill="#f4f4f0">Devam</text>
+    <text x="360" y="480" font-family="ui-monospace, monospace" font-size="26" fill="#7da27d">$ ./portfolio</text>
+  </svg>
+</template></x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  rootRef = React.createRef();
+  clockRef = React.createRef();
+  typedRef = React.createRef();
+  carlaVideoRef = React.createRef();
+  _timers = [];
+
+  state = {
+    accent: (typeof localStorage !== 'undefined' && localStorage.getItem('pf-accent')) || '#8a8a85',
+    scan: !(typeof localStorage !== 'undefined' && localStorage.getItem('pf-scan') === '0'),
+  };
+
+  setAccent = (c) => {
+    try { localStorage.setItem('pf-accent', c); } catch (e) {}
+    this.setState({ accent: c });
+  };
+  setAccentMono = () => this.setAccent('#8a8a85');
+  setAccentGreen = () => this.setAccent('#7da27d');
+  setAccentAmber = () => this.setAccent('#caa45d');
+  toggleScan = () => this.setState((s) => {
+    const scan = !s.scan;
+    try { localStorage.setItem('pf-scan', scan ? '1' : '0'); } catch (e) {}
+    return { scan };
+  });
+
+  componentDidMount() {
+    // CARLA demo video — React drops the boolean muted/loop attrs, which makes
+    // the browser block autoplay. Set them as JS properties so it plays.
+    const startVideo = () => {
+      const v = this.carlaVideoRef.current;
+      if (!v) return;
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    startVideo();
+    this._timers.push(setTimeout(startVideo, 400));
+
+    // live IST clock — direct DOM write, no re-render
+    const tick = () => {
+      if (this.clockRef.current) {
+        this.clockRef.current.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' });
+      }
+    };
+    tick();
+    this._timers.push(setInterval(tick, 1000));
+
+    // typewriter — cycles phrases, direct DOM write
+    const phrases = [
+      'taking lateral control to millimeter precision.',
+      'fusing IMUs, wheel-speed & LiDAR into pose.',
+      'planning paths from raw LaserScan.',
+      'shipping algorithms onto real vehicles.',
+    ];
+    let pi = 0, ci = 0, mode = 'typing';
+    this._typedNow = '';
+    const schedule = (ms) => this._timers.push(setTimeout(step, ms));
+    const step = () => {
+      const full = phrases[pi];
+      const node = this.typedRef.current;
+      if (mode === 'typing') {
+        ci++;
+        this._typedNow = full.slice(0, ci);
+        if (node) node.textContent = this._typedNow;
+        if (ci === full.length) { mode = 'pausing'; schedule(1900); return; }
+        schedule(55 + Math.random() * 45);
+      } else if (mode === 'pausing') {
+        mode = 'deleting'; schedule(45);
+      } else {
+        ci--;
+        this._typedNow = full.slice(0, ci);
+        if (node) node.textContent = this._typedNow;
+        if (ci === 0) { mode = 'typing'; pi = (pi + 1) % phrases.length; schedule(320); return; }
+        schedule(28);
+      }
+    };
+    schedule(700);
+
+    // scroll reveals — getBoundingClientRect check (IntersectionObserver is
+    // unreliable in this runtime), with a safety pass that reveals everything.
+    // Toggle a CSS attribute (not in the template, so React re-renders won't
+    // clobber it); the hidden/shown styling lives in the helmet stylesheet.
+    const root = this.rootRef.current || document;
+    const reveal = (el) => el.setAttribute('data-shown', '');
+    const check = () => {
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      root.querySelectorAll('[data-reveal]:not([data-shown])').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 0.92 && r.bottom > 0) reveal(el);
+      });
+    };
+    this._check = check;
+    // When the tab/iframe is backgrounded, CSS transitions are paused — which
+    // would trap reveals at opacity:0. Disable the transition in that case so
+    // shown elements jump straight to their final state; restore it when the
+    // page becomes visible again.
+    this._onVis = () => {
+      if (document.hidden) root.classList.add('sc-noanim');
+      else root.classList.remove('sc-noanim');
+      check();
+    };
+    this._onVis();
+    document.addEventListener('visibilitychange', this._onVis);
+    check();
+    window.addEventListener('scroll', check, { passive: true, capture: true });
+    window.addEventListener('resize', check, { passive: true });
+    document.addEventListener('scroll', check, { passive: true, capture: true });
+    // a few delayed passes catch late layout (fonts / slot upgrade)
+    [120, 400, 900].forEach((ms) => this._timers.push(setTimeout(check, ms)));
+    // safety net: never leave content hidden
+    this._timers.push(setTimeout(() => {
+      root.querySelectorAll('[data-reveal]:not([data-shown])').forEach(reveal);
+    }, 3500));
+  }
+
+  componentDidUpdate() {
+    // Re-apply ref-written content that a re-render (e.g. theme toggle) reset.
+    if (this.clockRef.current) {
+      this.clockRef.current.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false, timeZone: 'Asia/Kolkata' });
+    }
+    if (this.typedRef.current && this._typedNow != null) {
+      this.typedRef.current.textContent = this._typedNow;
+    }
+  }
+
+  componentWillUnmount() {
+    this._timers.forEach((t) => { clearInterval(t); clearTimeout(t); });
+    if (this._check) {
+      window.removeEventListener('scroll', this._check, { capture: true });
+      window.removeEventListener('resize', this._check);
+      document.removeEventListener('scroll', this._check, { capture: true });
+    }
+  }
+
+  renderVals() {
+    return {
+      rootRef: this.rootRef,
+      clockRef: this.clockRef,
+      typedRef: this.typedRef,
+      carlaVideoRef: this.carlaVideoRef,
+      accentColor: this.state.accent,
+      showScanlines: this.state.scan,
+      scanLabel: this.state.scan ? 'scanlines: on' : 'scanlines: off',
+      setAccentMono: this.setAccentMono,
+      setAccentGreen: this.setAccentGreen,
+      setAccentAmber: this.setAccentAmber,
+      toggleScan: this.toggleScan,
+    };
+  }
+}
+</script>
+</body>
+</html>
