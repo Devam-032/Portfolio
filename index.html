@@ -14,16 +14,23 @@
 <style>
   *{box-sizing:border-box}
   html{scroll-behavior:smooth;scroll-padding-top:88px}
-  body{margin:0;background:#0a0a0b;color:#e7e7e3;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased;--ac:#8a8a85}
+  body{margin:0;background:#0a0a0b;color:#e7e7e3;font-family:'JetBrains Mono',ui-monospace,monospace;-webkit-font-smoothing:antialiased;--ac:#caa45d}
   ::selection{background:#f2f2ee;color:#0a0a0b}
   a{color:inherit;text-decoration:none}
   @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
   @keyframes scanmove{0%{transform:translateY(-12vh)}100%{transform:translateY(112vh)}}
+  @keyframes griddrift{to{background-position:48px 48px,48px 48px}}
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-thumb{background:#26262a}
   ::-webkit-scrollbar-track{background:#0a0a0b}
-  [data-reveal]{transform:translateY(24px)}
-  [data-reveal][data-shown]{transform:translateY(0);transition:transform .7s cubic-bezier(.16,.84,.34,1)}
+  section{position:relative;z-index:1}
+  [data-reveal]{transform:translateY(26px) scale(.99)}
+  [data-reveal][data-shown]{transform:translateY(0) scale(1);transition:transform .7s cubic-bezier(.16,.84,.34,1)}
+  .glass{background:rgba(255,255,255,.028);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.07);transition:transform .32s cubic-bezier(.16,.84,.34,1),border-color .25s,box-shadow .32s}
+  .glass:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.17);box-shadow:0 22px 60px -30px rgba(0,0,0,.92)}
+  .filt{cursor:pointer;font:12px 'JetBrains Mono',monospace;color:#8a8a85;background:transparent;border:1px solid #26262a;border-radius:6px;padding:6px 12px;transition:all .2s;white-space:nowrap}
+  .filt:hover{color:#f2f2ee;border-color:#56565c}
+  .filt[data-active]{color:#0a0a0b;background:var(--ac);border-color:var(--ac)}
   .nav{flex-wrap:wrap;row-gap:8px}
   @media (max-width:1080px){ .nav-links{display:none !important} }
   @media (max-width:560px){ .nav-theme-label{display:none} .nav{padding-left:16px;padding-right:16px} }
@@ -38,6 +45,9 @@
   <div style="position:fixed;left:0;right:0;height:14vh;pointer-events:none;z-index:60;background:linear-gradient(180deg,transparent,rgba(255,255,255,.025),transparent);animation:scanmove 7.5s linear infinite"></div>
   </sc-if>
   <div style="position:fixed;inset:0;pointer-events:none;z-index:61;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)"></div>
+
+  <!-- animated grid backdrop -->
+  <div aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:48px 48px,48px 48px;background-position:0 0,0 0;animation:griddrift 6s linear infinite;-webkit-mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,transparent 78%);mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,transparent 78%)"></div>
 
   <!-- NAV -->
   <nav class="nav" style="position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:8px 24px;background:rgba(10,10,11,.72);backdrop-filter:blur(10px);border-bottom:1px solid #1a1a1d">
@@ -55,8 +65,6 @@
     <div style="display:flex;align-items:center;gap:16px;font-size:12px;color:#6e6e69">
       <div style="display:flex;align-items:center;gap:8px">
         <span class="nav-theme-label" style="color:#4a4a4e">theme</span>
-        <button onClick="{{ setAccentMono }}" title="mono" style="width:15px;height:15px;border-radius:50%;border:1px solid #3a3a3e;background:#8a8a85;cursor:pointer;padding:0" style-hover="border-color:#f2f2ee"></button>
-        <button onClick="{{ setAccentGreen }}" title="phosphor green" style="width:15px;height:15px;border-radius:50%;border:1px solid #3a3a3e;background:#7da27d;cursor:pointer;padding:0" style-hover="border-color:#f2f2ee"></button>
         <button onClick="{{ setAccentAmber }}" title="amber" style="width:15px;height:15px;border-radius:50%;border:1px solid #3a3a3e;background:#caa45d;cursor:pointer;padding:0" style-hover="border-color:#f2f2ee"></button>
         <button onClick="{{ toggleScan }}" title="toggle CRT scanlines" style="font:11px ui-monospace,monospace;color:#8a8a85;background:transparent;border:1px solid #2c2c30;border-radius:5px;padding:3px 8px;cursor:pointer;margin-left:4px" style-hover="border-color:#56565c;color:#f2f2ee">{{ scanLabel }}</button>
       </div>
@@ -70,7 +78,7 @@
 
   <!-- HERO -->
   <section style="max-width:1180px;margin:0 auto;padding:64px 24px 40px">
-    <div data-reveal style=";border:1px solid #26262a;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.014);box-shadow:0 40px 120px -40px rgba(0,0,0,.8)">
+    <div data-reveal style=";border:1px solid rgba(255,255,255,.09);border-radius:10px;overflow:hidden;background:rgba(12,12,14,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 40px 120px -40px rgba(0,0,0,.85)">
       <!-- title bar -->
       <div style="display:flex;align-items:center;gap:14px;height:46px;padding:0 16px;border-bottom:1px solid #1c1c1f;background:rgba(255,255,255,.018)">
         <div style="display:flex;gap:8px">
@@ -78,7 +86,7 @@
           <span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span>
           <span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span>
         </div>
-        <div style="flex:1;text-align:center;font-size:12px;color:#6e6e69">devam-shah — ~/portfolio — zsh — 120×32</div>
+        <div style="flex:1;text-align:center;font-size:12px;color:#6e6e69">Devam Shah — ~/portfolio — zsh — 120×32</div>
         <div style="width:54px"></div>
       </div>
       <!-- body -->
@@ -130,7 +138,7 @@
         <p style="font-size:16px;line-height:1.85;color:#c4c4be;margin:0 0 18px">I'm an autonomous-systems engineer focused on the <span style="color:#f2f2ee">control, estimation and planning</span> stack that sits between sensors and motion. At KPIT I own algorithms for a Level&nbsp;2 autonomous parking system — taking lateral positioning from <span style="color:#f2f2ee">40–50&nbsp;cm error down to millimeter-level accuracy</span> on vehicle hardware.</p>
         <p style="font-size:16px;line-height:1.85;color:#c4c4be;margin:0">My work spans multi-sensor fusion (EKF over twin IMUs, wheel-speed + IMU pose estimation), trajectory tracking (Stanley, LQR), and motion planning from raw LaserScan — plus a growing interest in <span style="color:#f2f2ee">agentic AI for automotive safety validation</span>. I care about formulations that are mathematically clean and survive contact with the real world.</p>
       </div>
-      <div data-reveal data-reveal-delay="160" style=";border:1px solid #1c1c1f;border-radius:10px;padding:24px;background:rgba(255,255,255,.012)">
+      <div data-reveal data-reveal-delay="160" class="glass" style=";border-radius:12px;padding:24px">
         <div style="font-size:12px;color:#6e6e69;margin-bottom:16px">$ cat ~/education.txt</div>
         <div style="font-size:15px;color:#f2f2ee;font-weight:600;line-height:1.4">B.Tech, Electrical Engineering</div>
         <div style="font-size:13px;color:#8a8a85;margin-top:4px">SVNIT Surat · Gujarat</div>
@@ -147,9 +155,18 @@
       <div style="font-size:13px;color:#6e6e69;letter-spacing:.04em">// 02 — skills</div>
       <h2 style="margin:12px 0 0;font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0">The stack I work in</h2>
     </div>
-    <div data-reveal data-reveal-delay="60" style=";display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+    <div data-reveal style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
+      <button class="filt" data-active data-cat="all" onClick="{{ filterSkills }}">all</button>
+      <button class="filt" data-cat="control" onClick="{{ filterSkills }}">control &amp; estimation</button>
+      <button class="filt" data-cat="planning" onClick="{{ filterSkills }}">planning</button>
+      <button class="filt" data-cat="autonomy" onClick="{{ filterSkills }}">autonomy</button>
+      <button class="filt" data-cat="robotics" onClick="{{ filterSkills }}">robotics sw</button>
+      <button class="filt" data-cat="ai" onClick="{{ filterSkills }}">model-based &amp; ai</button>
+      <button class="filt" data-cat="tools" onClick="{{ filterSkills }}">languages &amp; tools</button>
+    </div>
+    <div id="skillgrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
 
-      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+      <div data-skillcard data-cat="control" data-reveal class="glass" style="border-radius:12px;padding:22px">
         <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Control &amp; Estimation</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Control Theory</span>
@@ -162,7 +179,7 @@
         </div>
       </div>
 
-      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+      <div data-skillcard data-cat="planning" data-reveal class="glass" style="border-radius:12px;padding:22px">
         <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Planning</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Motion Planning</span>
@@ -174,7 +191,7 @@
         </div>
       </div>
 
-      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+      <div data-skillcard data-cat="autonomy" data-reveal class="glass" style="border-radius:12px;padding:22px">
         <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Autonomy &amp; Vehicle Dynamics</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">L2 ADAS</span>
@@ -185,7 +202,7 @@
         </div>
       </div>
 
-      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+      <div data-skillcard data-cat="robotics" data-reveal class="glass" style="border-radius:12px;padding:22px">
         <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Robotics Software</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">ROS</span>
@@ -196,7 +213,7 @@
         </div>
       </div>
 
-      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+      <div data-skillcard data-cat="ai" data-reveal class="glass" style="border-radius:12px;padding:22px">
         <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Model-Based Dev &amp; Agentic AI</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">MATLAB</span>
@@ -209,7 +226,7 @@
         </div>
       </div>
 
-      <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012);transition:border-color .25s" style-hover="border-color:#33333a">
+      <div data-skillcard data-cat="tools" data-reveal class="glass" style="border-radius:12px;padding:22px">
         <div style="font-size:13px;color:#f2f2ee;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px"><span style="color:var(--ac)">▌</span>Languages, Hardware &amp; Tools</div>
         <div style="display:flex;flex-wrap:wrap;gap:7px">
           <span style="font-size:12px;color:#b7b7b2;border:1px solid #26262a;border-radius:5px;padding:5px 10px;white-space:nowrap">Python</span>
@@ -266,7 +283,7 @@
         </ul>
       </div>
 
-      <div data-reveal style=";position:relative;padding:0 0 8px 36px">
+      <div data-reveal style=";position:relative;padding:0 0 48px 36px">
         <span style="position:absolute;left:-6px;top:5px;width:11px;height:11px;border-radius:50%;background:#0a0a0b;border:2px solid #56565c"></span>
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
           <div style="font-size:18px;font-weight:700;color:#f4f4f0">Research Intern <span style="color:#6e6e69;font-weight:500">— Robotics Lab</span></div>
@@ -280,6 +297,33 @@
         </ul>
       </div>
 
+      <div data-reveal style=";position:relative;padding:0 0 8px 36px">
+        <span style="position:absolute;left:-6px;top:5px;width:11px;height:11px;border-radius:50%;background:#0a0a0b;border:2px solid #56565c"></span>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline">
+          <div style="font-size:18px;font-weight:700;color:#f4f4f0">Autonomous Systems Lead <span style="color:#6e6e69;font-weight:500">— Rover Team</span></div>
+          <div style="font-size:13px;color:#8a8a85">2022 — 2023 · 1.5 yrs</div>
+        </div>
+        <div style="font-size:13px;color:#8a8a85;margin-top:4px">Team Drishti · Robotics Club, SVNIT Surat</div>
+        <div style="display:grid;grid-template-columns:1fr 190px;gap:26px;align-items:start;margin-top:16px">
+          <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px">
+            <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Progressed from junior member to <span style="color:#f2f2ee">Autonomous Systems Lead</span> of SVNIT's rover team across 1.5 years — owning the software direction and mentoring juniors.</li>
+            <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Led autonomy for <span style="color:#f2f2ee">Agastya</span>, our Mars-analogue rover — navigation, sensing and control for the International Rover Challenge.</li>
+            <li style="font-size:14px;line-height:1.6;color:#c4c4be;padding-left:18px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Where my robotics journey started: rover mechatronics, embedded integration and autonomous traversal on real hardware.</li>
+          </ul>
+          <figure style="margin:0">
+            <div class="glass" style="position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1">
+              <img src="assets/agastya-rover.jpg" alt="Agastya rover built at Team Drishti, SVNIT Surat" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
+            </div>
+            <figcaption style="font-size:11px;color:#6e6e69;margin-top:7px;text-align:center">Agastya · SVNIT Surat — IRC</figcaption>
+          </figure>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px">
+          <div class="glass" style="border-radius:8px;padding:10px 14px;display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:800;color:#f4f4f0">1<span style="font-size:11px;color:#8a8a85">st</span></span><span style="font-size:12px;color:#8a8a85">GUJCOST Robofest 3.0 · national</span></div>
+          <div class="glass" style="border-radius:8px;padding:10px 14px;display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:800;color:#f4f4f0">5<span style="font-size:11px;color:#8a8a85">th</span></span><span style="font-size:12px;color:#8a8a85">ISRO Mission Chandra</span></div>
+          <div class="glass" style="border-radius:8px;padding:10px 14px;display:flex;align-items:baseline;gap:8px"><span style="font-size:18px;font-weight:800;color:#f4f4f0">12<span style="font-size:11px;color:#8a8a85">th</span></span><span style="font-size:12px;color:#8a8a85">International Rover Challenge</span></div>
+        </div>
+      </div>
+
     </div>
   </section>
 
@@ -288,13 +332,12 @@
     <div data-reveal style=";margin-bottom:44px">
       <div style="font-size:13px;color:#6e6e69;letter-spacing:.04em">// 04 — projects</div>
       <h2 style="margin:12px 0 0;font-size:clamp(28px,4vw,46px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0">Selected work</h2>
-      <p style="margin:12px 0 0;font-size:13px;color:#6e6e69">drag a GIF or screenshot onto any slot to embed it — it persists.</p>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:22px">
 
       <!-- project 1 -->
-      <div data-reveal style=";display:grid;grid-template-columns:minmax(220px,0.82fr) 1.55fr;align-items:stretch;border:1px solid #1c1c1f;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.012);transition:border-color .3s" style-hover="border-color:#33333a">
+      <div data-reveal style=";display:grid;grid-template-columns:minmax(220px,0.82fr) 1.55fr;align-items:stretch;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.026);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .32s cubic-bezier(.16,.84,.34,1),border-color .3s,box-shadow .32s" style-hover="border-color:rgba(255,255,255,.17);box-shadow:0 22px 60px -30px rgba(0,0,0,.92)">
         <div style="position:relative;background:#0c0c0d;border-right:1px solid #1c1c1f;display:flex;align-items:center;justify-content:center;padding:24px">
           <div style="position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid #1c1c1f">
             <img src="assets/scan-to-plan.gif" alt="TurtleBot3 scan-to-plan pipeline demo in Gazebo and RViz2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
@@ -322,7 +365,7 @@
       </div>
 
       <!-- project 2 -->
-      <div data-reveal style=";display:grid;grid-template-columns:1.55fr minmax(220px,0.82fr);align-items:stretch;border:1px solid #1c1c1f;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.012);transition:border-color .3s" style-hover="border-color:#33333a">
+      <div data-reveal style=";display:grid;grid-template-columns:1.55fr minmax(220px,0.82fr);align-items:stretch;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.026);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .32s cubic-bezier(.16,.84,.34,1),border-color .3s,box-shadow .32s" style-hover="border-color:rgba(255,255,255,.17);box-shadow:0 22px 60px -30px rgba(0,0,0,.92)">
         <div style="position:relative;background:#0c0c0d;border-left:1px solid #1c1c1f;order:2;display:flex;align-items:center;justify-content:center;padding:24px">
           <div style="position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid #1c1c1f">
             <video ref="{{ carlaVideoRef }}" src="assets/carla-control.mp4" autoplay muted="{{ true }}" loop="{{ true }}" playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block"></video>
@@ -350,7 +393,7 @@
       </div>
 
       <!-- project 3 -->
-      <div data-reveal style=";display:grid;grid-template-columns:minmax(220px,0.82fr) 1.55fr;align-items:stretch;border:1px solid #1c1c1f;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.012);transition:border-color .3s" style-hover="border-color:#33333a">
+      <div data-reveal style=";display:grid;grid-template-columns:minmax(220px,0.82fr) 1.55fr;align-items:stretch;border:1px solid rgba(255,255,255,.07);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.026);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .32s cubic-bezier(.16,.84,.34,1),border-color .3s,box-shadow .32s" style-hover="border-color:rgba(255,255,255,.17);box-shadow:0 22px 60px -30px rgba(0,0,0,.92)">
         <div style="position:relative;background:#0c0c0d;border-right:1px solid #1c1c1f;display:flex;align-items:center;justify-content:center;padding:24px">
           <div style="position:relative;width:100%;aspect-ratio:16/10;overflow:hidden;border-radius:6px;border:1px solid #1c1c1f">
             <img src="assets/ekf-localization.png" alt="EKF cylinder-landmark localization visualized in RViz2" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">
@@ -373,46 +416,24 @@
             <li style="font-size:13.5px;line-height:1.6;color:#c4c4be;padding-left:16px;position:relative"><span style="position:absolute;left:0;color:var(--ac)">›</span>Built and validated end-to-end in ROS 2 Humble + Gazebo against the diff-drive controller and ground-truth pose.</li>
           </ul>
           <div style="display:flex;gap:10px;margin-top:auto;padding-top:22px">
-            <a href="https://github.com/Devam-032" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#f2f2ee;transition:all .2s" style-hover="border-color:#56565c;background:rgba(255,255,255,.06)">↗ GitHub</a>
+            <a href="https://github.com/Devam-032/ekf_localization_ros2" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid #2c2c30;border-radius:6px;font-size:13px;color:#f2f2ee;transition:all .2s" style-hover="border-color:#56565c;background:rgba(255,255,255,.06)">↗ GitHub</a>
           </div>
         </div>
       </div>
 
     </div>
-
-    <!-- competitions -->
-    <div data-reveal style=";margin-top:48px">
-      <div style="font-size:13px;color:#6e6e69;margin-bottom:18px">$ ls ~/competitions</div>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
-        <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012)">
-          <div style="font-size:30px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">1<span style="font-size:16px;color:#8a8a85">st</span></div>
-          <div style="font-size:14px;color:#f2f2ee;font-weight:600;margin-top:10px">GUJCOST-Robofest 3.0</div>
-          <div style="font-size:12px;color:#6e6e69;margin-top:6px;line-height:1.5">Led the winning team designing a stable autonomous rover. Ranked 1st nationally. · Dec 2023</div>
-        </div>
-        <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012)">
-          <div style="font-size:30px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">5<span style="font-size:16px;color:#8a8a85">th</span></div>
-          <div style="font-size:14px;color:#f2f2ee;font-weight:600;margin-top:10px">Mission Chandra · ISRO</div>
-          <div style="font-size:12px;color:#6e6e69;margin-top:6px;line-height:1.5">Autonomous rover with LiDAR for mapping &amp; obstacle avoidance. Final-stage. · Aug 2023</div>
-        </div>
-        <div style="border:1px solid #1c1c1f;border-radius:10px;padding:22px;background:rgba(255,255,255,.012)">
-          <div style="font-size:30px;font-weight:800;color:#f4f4f0;letter-spacing:-.02em">12<span style="font-size:16px;color:#8a8a85">th</span></div>
-          <div style="font-size:14px;color:#f2f2ee;font-weight:600;margin-top:10px">International Rover Challenge</div>
-          <div style="font-size:12px;color:#6e6e69;margin-top:6px;line-height:1.5">Conceptualized an astronaut-assistive rover. Ranked 12th internationally. · Jan 2023</div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- CONTACT -->
   <section id="contact" style="max-width:1180px;margin:0 auto;padding:40px 24px 80px">
-    <div data-reveal style=";border:1px solid #26262a;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.014)">
+    <div data-reveal style=";border:1px solid rgba(255,255,255,.09);border-radius:12px;overflow:hidden;background:rgba(12,12,14,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)">
       <div style="display:flex;align-items:center;gap:14px;height:46px;padding:0 16px;border-bottom:1px solid #1c1c1f;background:rgba(255,255,255,.018)">
         <div style="display:flex;gap:8px"><span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span><span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span><span style="width:12px;height:12px;border-radius:50%;background:#33333a"></span></div>
         <div style="flex:1;text-align:center;font-size:12px;color:#6e6e69">~/connect</div>
         <div style="width:54px"></div>
       </div>
       <div style="padding:56px 48px">
-        <div style="font-size:14px;color:#6e6e69">$ ./connect --with devam</div>
+        <div style="font-size:14px;color:#6e6e69">$ ./connect --with Devam</div>
         <h2 style="margin:14px 0 0;font-size:clamp(30px,5vw,56px);font-weight:800;letter-spacing:-.03em;color:#f4f4f0;line-height:1.05;text-wrap:balance">Let's build something<br>that moves.</h2>
         <p style="margin:18px 0 0;font-size:15px;color:#8a8a85;max-width:540px;line-height:1.7">Open to senior algorithm &amp; software roles in autonomous driving and robotics. The fastest way to reach me is email.</p>
         <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:34px">
@@ -453,7 +474,7 @@ class Component extends DCLogic {
   _timers = [];
 
   state = {
-    accent: (typeof localStorage !== 'undefined' && localStorage.getItem('pf-accent')) || '#8a8a85',
+    accent: '#caa45d', // amber — the only theme
     scan: !(typeof localStorage !== 'undefined' && localStorage.getItem('pf-scan') === '0'),
   };
 
@@ -469,6 +490,22 @@ class Component extends DCLogic {
     try { localStorage.setItem('pf-scan', scan ? '1' : '0'); } catch (e) {}
     return { scan };
   });
+
+  // interactive tech-stack filter (DOM-driven; survives re-renders)
+  filterSkills = (ev) => {
+    const btn = ev.currentTarget;
+    const cat = btn.getAttribute('data-cat');
+    const sec = btn.closest('section');
+    const grid = sec && sec.querySelector('#skillgrid');
+    if (!grid) return;
+    sec.querySelectorAll('.filt').forEach((b) => {
+      if (b.getAttribute('data-cat') === cat) b.setAttribute('data-active', '');
+      else b.removeAttribute('data-active');
+    });
+    grid.querySelectorAll('[data-skillcard]').forEach((c) => {
+      c.style.display = (cat === 'all' || c.getAttribute('data-cat') === cat) ? '' : 'none';
+    });
+  };
 
   componentDidMount() {
     // CARLA demo video — React drops the boolean muted/loop attrs, which makes
@@ -558,6 +595,248 @@ class Component extends DCLogic {
     this._timers.push(setTimeout(() => {
       root.querySelectorAll('[data-reveal]:not([data-shown])').forEach(reveal);
     }, 3500));
+
+    this._setupInteractions(root);
+    this._setup3D(root);
+  }
+
+  // ── canvas 3D animations ─────────────────────────────────────────────────
+  // A) a rotating 3-ring "sensor gimbal" orbiting the headshot (LiDAR feel)
+  // B) an animated 3D perspective grid (a road receding to the horizon) behind
+  //    the contact panel. Pure canvas, no libraries. Accent-aware; honors
+  //    prefers-reduced-motion by rendering a single static frame.
+  _setup3D(root) {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cleanups = (this._cleanups = this._cleanups || []);
+    const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+    const hexToRgb = (hex) => {
+      const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
+      if (!m) return [138, 138, 133];
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    const ac = () => hexToRgb(getComputedStyle(root).getPropertyValue('--ac'));
+
+    // mount a canvas into a target element; returns { cv, ctx, size() }
+    const mount = (target, css) => {
+      if (getComputedStyle(target).position === 'static') target.style.position = 'relative';
+      const cv = document.createElement('canvas');
+      cv.style.cssText = 'position:absolute;pointer-events:none;' + css;
+      target.insertBefore(cv, target.firstChild);
+      // lift real content above the canvas
+      [...target.children].forEach((ch) => {
+        if (ch === cv) return;
+        if (getComputedStyle(ch).position === 'static') ch.style.position = 'relative';
+        if (!ch.style.zIndex) ch.style.zIndex = '1';
+      });
+      const ctx = cv.getContext('2d');
+      let w = 0, h = 0;
+      const obj = { ctx, size: () => ({ w, h }), onFit: null };
+      const fit = () => {
+        const r = cv.getBoundingClientRect();
+        // guard against pathological sizes (replaced-element intrinsic loops)
+        w = Math.min(4000, Math.max(1, r.width));
+        h = Math.min(4000, Math.max(1, r.height));
+        const pw = Math.round(w * DPR), ph = Math.round(h * DPR);
+        if (cv.width !== pw) cv.width = pw;   // assigning clears the bitmap
+        if (cv.height !== ph) cv.height = ph;
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        if (obj.onFit) obj.onFit(); // redraw after the clear
+      };
+      fit();
+      let ro;
+      if (window.ResizeObserver) { ro = new ResizeObserver(fit); ro.observe(cv); cleanups.push(() => ro.disconnect()); }
+      else { window.addEventListener('resize', fit); cleanups.push(() => window.removeEventListener('resize', fit)); }
+      return obj;
+    };
+
+    // rotate a point [x,y,z] by X then Y angles
+    const rot = (p, ax, ay) => {
+      let [x, y, z] = p;
+      let cy = Math.cos(ax), sy = Math.sin(ax);
+      let y1 = y * cy - z * sy, z1 = y * sy + z * cy;
+      let cx = Math.cos(ay), sx = Math.sin(ay);
+      let x1 = x * cx + z1 * sx, z2 = -x * sx + z1 * cx;
+      return [x1, y1, z2];
+    };
+
+    // (headshot gimbal removed — keeps the portrait clean/professional)
+    const gimbal = null;
+
+    // ── B) contact perspective grid (a road to the horizon) ────────────────
+    const card = root.querySelector('#contact [data-reveal]');
+    let grid = null;
+    if (card) {
+      const g = mount(card, 'inset:0;width:100%;height:100%;z-index:0;opacity:.5');
+      this._gridObj = g;
+      grid = (t) => {
+        const { w, h } = g.size ? g.size() : { w: 0, h: 0 };
+        const ctx = g.ctx;
+        ctx.clearRect(0, 0, w, h);
+        const [r, gr, b] = ac();
+        const stroke = (a) => 'rgba(' + r + ',' + gr + ',' + b + ',' + a.toFixed(3) + ')';
+        const horizon = h * 0.42;
+        const vpx = w / 2;
+        // floor only
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, horizon, w, h - horizon);
+        ctx.clip();
+        // converging verticals
+        const cols = 16, spread = w / 1.5;
+        for (let i = -cols; i <= cols; i++) {
+          const bx = w / 2 + (i / cols) * spread;
+          ctx.beginPath();
+          ctx.moveTo(bx, h);
+          ctx.lineTo(vpx, horizon);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = stroke(0.06 + 0.16 * (1 - Math.abs(i) / cols));
+          ctx.stroke();
+        }
+        // receding horizontals, scrolling toward viewer
+        const rows = 20;
+        const phase = (t * 0.28) % 1;
+        for (let j = 0; j < rows; j++) {
+          const f = (j + phase) / rows;      // 0 at horizon .. 1 near
+          const yy = horizon + (h - horizon) * (f * f);
+          ctx.beginPath();
+          ctx.moveTo(0, yy);
+          ctx.lineTo(w, yy);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = stroke(0.05 + 0.22 * f);
+          ctx.stroke();
+        }
+        ctx.restore();
+        // horizon glow line
+        ctx.beginPath();
+        ctx.moveTo(0, horizon); ctx.lineTo(w, horizon);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = stroke(0.3);
+        ctx.stroke();
+      };
+    }
+
+    if (!gimbal && !grid) return;
+
+    // register redraw-on-resize hooks (so a fit() clear is repainted)
+    let lastT = reduce ? 0.7 : 0;
+    if (gimbal) this._gimbalObj && (this._gimbalObj.onFit = () => gimbal(lastT));
+    if (grid) this._gridObj && (this._gridObj.onFit = () => grid(lastT));
+
+    if (reduce) { if (gimbal) gimbal(lastT); if (grid) grid(lastT); return; }
+
+    let raf = 0;
+    const t0 = performance.now();
+    const loop = (now) => {
+      lastT = (now - t0) / 1000;
+      if (gimbal) gimbal(lastT);
+      if (grid) grid(lastT);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    cleanups.push(() => cancelAnimationFrame(raf));
+  }
+
+  // ── reactive interactions ────────────────────────────────────────────────
+  // Everything here attaches to existing DOM so React re-renders (theme
+  // toggles) don't disturb it. Cleanup handles are stashed for unmount.
+  _setupInteractions(root) {
+    const mm = (q) => (window.matchMedia ? window.matchMedia(q).matches : false);
+    const reduce = mm('(prefers-reduced-motion: reduce)');
+    const cleanups = (this._cleanups = this._cleanups || []);
+    const on = (el, ev, fn, opt) => { el.addEventListener(ev, fn, opt); cleanups.push(() => el.removeEventListener(ev, fn, opt)); };
+
+    // stagger the skill-card reveals into a cascade
+    root.querySelectorAll('#skillgrid > [data-skillcard]').forEach((c, i) => c.setAttribute('data-reveal-delay', 40 + i * 55));
+
+    // 1) scroll progress bar (accent) pinned to the very top
+    const bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;top:0;left:0;height:2px;width:0;background:var(--ac);'
+      + 'z-index:80;box-shadow:0 0 10px var(--ac);transition:width .08s linear;pointer-events:none';
+    root.appendChild(bar);
+    const onProg = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
+    };
+    onProg();
+    on(window, 'scroll', onProg, { passive: true });
+    on(window, 'resize', onProg, { passive: true });
+
+    // 2) active-section highlight in the nav
+    const links = [...root.querySelectorAll('.nav-links a')];
+    const pairs = links.map((a) => ({ a, sec: root.querySelector(a.getAttribute('href')) })).filter((p) => p.sec);
+    const onNav = () => {
+      const y = window.scrollY + 130;
+      let cur = null;
+      pairs.forEach((p) => { if (p.sec.offsetTop <= y) cur = p; });
+      pairs.forEach((p) => { p.a.style.color = p === cur ? 'var(--ac)' : ''; });
+    };
+    onNav();
+    on(window, 'scroll', onNav, { passive: true });
+
+    // Pointer-driven flourishes below. Not gated on a hover media query (that
+    // reads false in some embed contexts); mouse listeners simply never fire on
+    // touch, so this is safe everywhere. Only prefers-reduced-motion opts out.
+    if (reduce) return;
+
+    // 3) cursor glow inside the hero terminal
+    const h1 = root.querySelector('h1');
+    const heroCard = h1 && h1.closest('[data-reveal]');
+    if (heroCard) {
+      heroCard.style.position = 'relative';
+      const glow = document.createElement('div');
+      glow.style.cssText = 'position:absolute;width:320px;height:320px;border-radius:50%;pointer-events:none;'
+        + 'opacity:0;transition:opacity .35s ease;transform:translate(-50%,-50%);z-index:2;mix-blend-mode:screen;'
+        + 'background:radial-gradient(circle, color-mix(in srgb, var(--ac) 15%, transparent), transparent 68%)';
+      heroCard.appendChild(glow);
+      on(heroCard, 'mousemove', (e) => {
+        const r = heroCard.getBoundingClientRect();
+        glow.style.left = (e.clientX - r.left) + 'px';
+        glow.style.top = (e.clientY - r.top) + 'px';
+        glow.style.opacity = '1';
+      });
+      on(heroCard, 'mouseleave', () => { glow.style.opacity = '0'; });
+    }
+
+    // 4) 3D tilt on project + skill cards
+    const tiltEls = [
+      ...[...root.querySelectorAll('#work [data-reveal]')].filter((el) => el.querySelector('img, video')),
+      ...root.querySelectorAll('#skillgrid > [data-skillcard]'),
+    ];
+    tiltEls.forEach((el) => {
+      el.style.willChange = 'transform';
+      let raf = 0;
+      on(el, 'mousemove', (e) => {
+        const r = el.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          el.style.transition = 'transform .08s ease-out';
+          el.style.transform = 'perspective(950px) rotateX(' + (-py * 3.5).toFixed(2)
+            + 'deg) rotateY(' + (px * 4.5).toFixed(2) + 'deg) translateY(-4px)';
+        });
+      });
+      on(el, 'mouseleave', () => {
+        if (raf) cancelAnimationFrame(raf);
+        el.style.transition = 'transform .5s cubic-bezier(.16,.84,.34,1)';
+        el.style.transform = '';
+      });
+    });
+
+    // 5) magnetic pull on bordered buttons
+    const magEls = [...root.querySelectorAll('a')].filter((a) => /border:\s*1px/.test(a.getAttribute('style') || ''));
+    magEls.forEach((a) => {
+      a.style.willChange = 'transform';
+      on(a, 'mousemove', (e) => {
+        const r = a.getBoundingClientRect();
+        const mx = e.clientX - r.left - r.width / 2;
+        const my = e.clientY - r.top - r.height / 2;
+        a.style.transform = 'translate(' + (mx * 0.25).toFixed(1) + 'px,' + (my * 0.4).toFixed(1) + 'px)';
+      });
+      on(a, 'mouseleave', () => { a.style.transform = ''; });
+    });
   }
 
   componentDidUpdate() {
@@ -577,6 +856,7 @@ class Component extends DCLogic {
       window.removeEventListener('resize', this._check);
       document.removeEventListener('scroll', this._check, { capture: true });
     }
+    if (this._cleanups) this._cleanups.forEach((fn) => { try { fn(); } catch (e) {} });
   }
 
   renderVals() {
@@ -588,6 +868,7 @@ class Component extends DCLogic {
       accentColor: this.state.accent,
       showScanlines: this.state.scan,
       scanLabel: this.state.scan ? 'scanlines: on' : 'scanlines: off',
+      filterSkills: this.filterSkills,
       setAccentMono: this.setAccentMono,
       setAccentGreen: this.setAccentGreen,
       setAccentAmber: this.setAccentAmber,
