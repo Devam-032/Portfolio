@@ -19,7 +19,7 @@
   a{color:inherit;text-decoration:none}
   @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
   @keyframes scanmove{0%{transform:translateY(-12vh)}100%{transform:translateY(112vh)}}
-  @keyframes griddrift{to{background-position:48px 48px,48px 48px}}
+  @keyframes griddrift{to{transform:translate(48px,48px)}}
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-thumb{background:#26262a}
   ::-webkit-scrollbar-track{background:#0a0a0b}
@@ -47,7 +47,9 @@
   <div style="position:fixed;inset:0;pointer-events:none;z-index:61;background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%)"></div>
 
   <!-- animated grid backdrop -->
-  <div aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:48px 48px,48px 48px;background-position:0 0,0 0;animation:griddrift 6s linear infinite;-webkit-mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,transparent 78%);mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,transparent 78%)"></div>
+  <div aria-hidden="true" style="position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;-webkit-mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,transparent 78%);mask-image:radial-gradient(130% 100% at 50% 0%,#000 30%,transparent 78%)">
+    <div style="position:absolute;inset:-48px;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:48px 48px,48px 48px;animation:griddrift 6s linear infinite;will-change:transform"></div>
+  </div>
 
   <!-- NAV -->
   <nav class="nav" style="position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:8px 24px;background:rgba(10,10,11,.72);backdrop-filter:blur(10px);border-bottom:1px solid #1a1a1d">
@@ -507,6 +509,19 @@ class Component extends DCLogic {
     });
   };
 
+  // collapses repeated scroll events down to at most one call per rendered
+  // frame — scroll fires far more often than the screen repaints, and each
+  // wrapped fn here forces a layout read, so without this every event forces
+  // its own reflow instead of one per frame.
+  _rafThrottle(fn) {
+    let ticking = false;
+    return (...args) => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; fn(...args); });
+    };
+  }
+
   componentDidMount() {
     // CARLA demo video — React drops the boolean muted/loop attrs, which makes
     // the browser block autoplay. Set them as JS properties so it plays.
@@ -574,6 +589,12 @@ class Component extends DCLogic {
       });
     };
     this._check = check;
+    // Scroll fires far more often than the display repaints (esp. on
+    // trackpads), and `check` forces a layout read per call — without this,
+    // every native scroll event forces its own synchronous reflow instead of
+    // one per rendered frame, which is what made scrolling feel janky.
+    const checkOnScroll = this._rafThrottle(check);
+    this._checkOnScroll = checkOnScroll;
     // When the tab/iframe is backgrounded, CSS transitions are paused — which
     // would trap reveals at opacity:0. Disable the transition in that case so
     // shown elements jump straight to their final state; restore it when the
@@ -586,9 +607,9 @@ class Component extends DCLogic {
     this._onVis();
     document.addEventListener('visibilitychange', this._onVis);
     check();
-    window.addEventListener('scroll', check, { passive: true, capture: true });
+    window.addEventListener('scroll', checkOnScroll, { passive: true, capture: true });
     window.addEventListener('resize', check, { passive: true });
-    document.addEventListener('scroll', check, { passive: true, capture: true });
+    document.addEventListener('scroll', checkOnScroll, { passive: true, capture: true });
     // a few delayed passes catch late layout (fonts / slot upgrade)
     [120, 400, 900].forEach((ms) => this._timers.push(setTimeout(check, ms)));
     // safety net: never leave content hidden
@@ -760,7 +781,7 @@ class Component extends DCLogic {
       bar.style.width = (h > 0 ? (window.scrollY / h) * 100 : 0) + '%';
     };
     onProg();
-    on(window, 'scroll', onProg, { passive: true });
+    on(window, 'scroll', this._rafThrottle(onProg), { passive: true });
     on(window, 'resize', onProg, { passive: true });
 
     // 2) active-section highlight in the nav
@@ -773,7 +794,7 @@ class Component extends DCLogic {
       pairs.forEach((p) => { p.a.style.color = p === cur ? 'var(--ac)' : ''; });
     };
     onNav();
-    on(window, 'scroll', onNav, { passive: true });
+    on(window, 'scroll', this._rafThrottle(onNav), { passive: true });
 
     // Pointer-driven flourishes below. Not gated on a hover media query (that
     // reads false in some embed contexts); mouse listeners simply never fire on
@@ -852,9 +873,9 @@ class Component extends DCLogic {
   componentWillUnmount() {
     this._timers.forEach((t) => { clearInterval(t); clearTimeout(t); });
     if (this._check) {
-      window.removeEventListener('scroll', this._check, { capture: true });
+      window.removeEventListener('scroll', this._checkOnScroll, { capture: true });
       window.removeEventListener('resize', this._check);
-      document.removeEventListener('scroll', this._check, { capture: true });
+      document.removeEventListener('scroll', this._checkOnScroll, { capture: true });
     }
     if (this._cleanups) this._cleanups.forEach((fn) => { try { fn(); } catch (e) {} });
   }
