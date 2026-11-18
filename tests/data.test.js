@@ -37,3 +37,7 @@ test('no forbidden strings in data', () => {
   const s = JSON.stringify(D);
   assert.ok(!/Falcon|8320680017/.test(s));
 });
+test('Mission Chandra is a text-only plate entry', () => {
+  const p = D.PLATE.find(x => /Mission Chandra/.test(x.caption));
+  assert.ok(p); assert.strictEqual(p.src, null);
+});

@@ -83,7 +83,7 @@
       id: 'ekf-loc', section: '2.4', layers: ['sense', 'estimate'],
       title: 'EKF localization with noisy odometry',
       tags: ['Estimation', 'Simulation', 'ROS 2'],
-      summary: 'Odometry-based prediction with a correction step, run over a 22 m loop with noisy odometry (265 updates).',
+      summary: 'Simulated TurtleBot3 in Gazebo. Prediction uses the odometry motion model. Correction uses LiDAR-detected cylinder landmarks (range and bearing), associated to the known map with gating. Run over a 22 m loop with noisy odometry (265 updates).',
       result: 'Mean position error 0.30 m to 0.043 m, max 0.70 m to 0.10 m.',
       equation: 'x̂<sub>k|k</sub> = x̂<sub>k|k−1</sub> + K<sub>k</sub> (z<sub>k</sub> − h(x̂<sub>k|k−1</sub>))',
       evidence: 'sim',
@@ -159,7 +159,8 @@
   var PLATE = [
     { src: 'assets/agastya-rover.jpg', alt: 'Agastya rover', caption: 'Agastya, International Rover Challenge, 12th internationally' },
     { src: 'assets/gujcost-rover.jpg', alt: 'GUJCOST Robofest rover', caption: 'GUJCOST Robofest 3.0, 1st nationally' },
-    { src: 'assets/irc-frame.jpg', alt: 'IRC 2023 presentation', caption: 'IRC 2023 presentation' }
+    { src: 'assets/irc-frame.jpg', alt: 'IRC 2023 presentation', caption: 'IRC 2023 presentation' },
+    { src: null, alt: '', caption: 'ISRO Mission Chandra, autonomous rover with LiDAR mapping, 5th (final stage)' }
   ];
 
   var EVIDENCE = ['sim', 'hw', 'vehicle'];
