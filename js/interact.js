@@ -75,7 +75,7 @@
       var hint = document.createElement('span');
       hint.className = 'layer-hint';
       hint.setAttribute('aria-hidden', 'true');
-      hint.textContent = linked.length ? linked.length + (linked.length === 1 ? ' case study' : ' case studies') : 'outside the pipeline';
+      hint.textContent = linked.length ? linked.length + (linked.length === 1 ? ' project' : ' projects') : 'outside the pipeline';
       b.appendChild(hint);
       function on() { linked.forEach(function (a) { a.classList.add('is-linked'); }); }
       function off() { linked.forEach(function (a) { a.classList.remove('is-linked'); }); }

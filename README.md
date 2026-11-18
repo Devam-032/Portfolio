@@ -1,6 +1,6 @@
 # Devam Shah — Portfolio
 
-A static single-page portfolio: "Control and estimation, validated beyond simulation." It presents an autonomy stack map, case studies with an evidence level for each (simulation, hardware, vehicle), a track record and contact details. There is a light theme and a dark "blueprint" theme.
+A static single-page portfolio: "Control and estimation, validated beyond simulation." It presents an autonomy stack map, selected work with an evidence level for each (simulation, hardware, vehicle), a track record and contact details. There is a light theme and a dark "blueprint" theme.
 
 **Live site:** https://devam-032.github.io/Portfolio/
 

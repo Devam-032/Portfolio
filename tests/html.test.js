@@ -3,7 +3,7 @@ const fs = require('node:fs'); const html = fs.readFileSync(__dirname + '/../ind
 const { resolveTheme } = require('../js/render.js');
 test('headline and sections', () => {
   assert.match(html, /Control and estimation, validated beyond simulation\./);
-  for (const s of ['Stack','Case studies','Track record','Contact','Résumé']) assert.ok(new RegExp('<a href="[^"]+">' + s + '</a>').test(html), s);
+  for (const s of ['Stack','Selected work','Track record','Contact','Résumé']) assert.ok(new RegExp('<a href="[^"]+">' + s + '</a>').test(html), s);
   for (const id of ['stack-map','cases','patents','timeline','plate','theme-toggle','copy-email']) assert.match(html, new RegExp(`id="${id}"`));
 });
 test('index has noscript fallback', () => assert.match(html, /<noscript>[\s\S]*Devam-Shah-Resume\.pdf[\s\S]*<\/noscript>/));
@@ -16,7 +16,7 @@ test('resolveTheme', () => {
 test('resolveTheme ignores invalid stored value', () => assert.strictEqual(resolveTheme('purple', false), 'light'));
 
 test('section h2 titles, anchors, script order', () => {
-  for (const t of ['Case studies', 'Track record', 'Contact']) {
+  for (const t of ['Selected work', 'Track record', 'Contact']) {
     assert.ok(new RegExp('<h2[^>]*>(<span[^>]*>\[0-9]</span>)?' + t + '</h2>').test(html), t);
   }
   for (const id of ['stack', 'cases-section', 'track', 'contact']) {
