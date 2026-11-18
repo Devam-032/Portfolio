@@ -1,0 +1,52 @@
+const test = require('node:test'); const assert = require('node:assert');
+const R = require('../js/render.js'); const D = require('../js/data.js'); const { loadFigure } = require('../js/main.js');
+test('escapes text', () => assert.strictEqual(R.escapeHTML('<a&"\'>'), '&lt;a&amp;&quot;&#39;&gt;'));
+test('evidence strip fills up to level', () => {
+  assert.strictEqual((R.renderEvidence('hw').match(/class="ev-cell on"/g) || []).length, 2);
+  assert.strictEqual(R.renderEvidence(null), '');
+});
+test('stack map: five layers, vehicle texture switch, patent tags', () => {
+  const on = R.renderStackMap(D.LAYERS, { showFieldImage: true });
+  assert.strictEqual((on.match(/data-layer=/g) || []).length, 5);
+  assert.match(on, /field-texture/); assert.ok((on.match(/class="pat"/g) || []).length >= 3);
+  assert.doesNotMatch(R.renderStackMap(D.LAYERS, { showFieldImage: false }), /field-texture/);
+});
+test('case article has anchor and layers', () => {
+  const html = R.renderCase(D.CASES.find(c => c.id === 'stanley-lqr'));
+  assert.match(html, /id="case-stanley-lqr"/); assert.match(html, /data-layers="control"/); assert.match(html, /0\.012/);
+});
+test('equation is inserted unescaped, other text escaped', () => {
+  const html = R.renderCase(D.CASES.find(c => c.id === 'stanley-lqr'));
+  assert.match(html, /<sub>y<\/sub>/);
+  assert.match(R.renderPatents([{ title: '<b>', status: 's', year: null }]), /&lt;b&gt;/);
+});
+test('figure falls back to stats when fetch rejects', async () => {
+  const c = D.CASES.find(x => x.id === 'stanley-lqr');
+  const out = await loadFigure(c, () => Promise.reject(new Error('file://')));
+  assert.match(out, /<table class="stats"/);
+});
+test('figure falls back on non-ok response', async () => {
+  const c = D.CASES.find(x => x.id === 'stanley-lqr');
+  assert.match(await loadFigure(c, () => Promise.resolve({ ok: false })), /<table class="stats"/);
+});
+test('figure renders chart from csv', async () => {
+  const c = D.CASES.find(x => x.id === 'stanley-lqr');
+  const csv = 's_m,cte_stanley_m,cte_lqr_m\n10,0.1,0.01\n11,-0.1,0.0\n';
+  const out = await loadFigure(c, () => Promise.resolve({ ok: true, text: () => Promise.resolve(csv) }));
+  assert.match(out, /<svg/);
+});
+test('ekf chart uses per-series x', async () => {
+  const c = D.CASES.find(x => x.id === 'ekf-loc');
+  const csv = 'gt_x,gt_y,odom_x,odom_y,ekf_x,ekf_y\n0,0,0,0,0,0\n1,1,1,2,1,1\n';
+  const out = await loadFigure(c, () => Promise.resolve({ ok: true, text: () => Promise.resolve(csv) }));
+  assert.strictEqual((out.match(/<path class="series/g) || []).length, 3);
+});
+test('plate, timeline, patents render', () => {
+  assert.match(R.renderPlate(D.PLATE), /plate-item text-only/);
+  assert.match(R.renderTimeline(D.TIMELINE), /<ol class="timeline"/);
+  assert.match(R.renderPatents(D.PATENTS), /class="patent-status"/);
+});
+test('illustrative diagrams are labelled', () => {
+  const G = require('../js/diagrams.js');
+  for (const f of ['controlLoopSVG','fusionSVG','agentsSVG']) assert.match(G[f](), /Illustrative/);
+});
