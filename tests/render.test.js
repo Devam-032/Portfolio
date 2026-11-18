@@ -59,3 +59,11 @@ test('simplified cases carry the Simplified label', async () => {
   assert.match(await loadFigure(c), />Simplified</);
   assert.doesNotMatch(await loadFigure(D.CASES.find(x => x.id === 'agentic-validation')), /class="illustrative"/);
 });
+
+test('case has no RESULT label and 2.6 result is the end-to-end claim', () => {
+  for (const c of D.CASES) assert.doesNotMatch(R.renderCase(c), /RESULT|<b>Result/);
+  const c = D.CASES.find(x => x.section === '2.6');
+  assert.strictEqual(c.result, 'Tested end to end: a new AV safety requirement goes in, and Behave runs the generated features and step definitions, passing.');
+  assert.strictEqual(c.evidence, null); assert.ok(c.tags.includes('Tested end to end'));
+  assert.doesNotMatch(R.renderCase(c), /§/);
+});

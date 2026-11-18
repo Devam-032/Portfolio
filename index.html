@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Devam Shah · Autonomous Systems</title>
+<title>Devam Shah, Autonomous Systems</title>
 <meta name="description" content="Devam Shah: control and estimation for autonomous vehicles, validated on a real car. L2 parking lateral control, wheel-speed and IMU pose estimation, three patent filings.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Devam Shah · Autonomous Systems">
+<meta property="og:title" content="Devam Shah, Autonomous Systems">
 <meta property="og:description" content="Control and estimation, validated beyond simulation.">
 <meta property="og:image" content="assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,6 +21,7 @@
     if (!t) { try { var s = localStorage.getItem('theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {} }
     if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
+    if (!/[?&]static=1/.test(location.search) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('hero-anim');
   } catch (e) {}
 })();
 </script>
@@ -30,57 +31,52 @@
 <header class="site-header">
   <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
   <div class="wrap header-in">
-    <a class="brand mono" href="#top">D. Shah · Autonomous Systems</a>
-    <nav class="site-nav mono" aria-label="Sections">
-      <a href="#stack">§1 <span class="nl">Stack</span></a>
-      <a href="#cases-section">§2 <span class="nl">Case studies</span></a>
-      <a href="#track">§3 <span class="nl">Track record</span></a>
-      <a href="#contact">§4 <span class="nl">Contact</span></a>
-      <a href="assets/Devam-Shah-Resume.pdf">résumé ↧</a>
-      <button id="theme-toggle" class="theme-toggle mono" type="button" aria-pressed="false" aria-label="Toggle dark theme">theme</button>
+    <a class="brand" href="#top">Devam Shah</a>
+    <nav class="site-nav" aria-label="Sections">
+      <a href="#stack">Stack</a>
+      <a href="#cases-section">Case studies</a>
+      <a href="#track">Track record</a>
+      <a href="#contact">Contact</a>
+      <a href="assets/Devam-Shah-Resume.pdf">Résumé</a>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark theme">Theme</button>
     </nav>
   </div>
 </header>
 
 <main id="top">
   <section class="hero" aria-labelledby="headline">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <div class="lbl mono">Abstract</div>
-        <h1 id="headline">Control and estimation, validated beyond simulation.</h1>
-        <p class="abstract">I design the layer between sensors and steering, then prove it on a real vehicle: <b>40–50 cm → mm-level</b> lateral error in L2 parking, wheel-speed + IMU pose estimation deployed on the car, and <b>three patent filings</b> along the way.</p>
-      </div>
-      <div class="author">
-        <img src="assets/headshot.jpg" alt="Portrait of Devam Shah" width="96" height="96" class="headshot">
-        <div class="mono author-meta">
-          <b>Devam Shah</b><br>
-          Senior Software Engineer, KPIT<br>
-          Control &amp; state estimation<br>
-          Bengaluru, India
+    <div class="wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 id="headline">Control and estimation, validated beyond simulation.</h1>
+          <p class="abstract">I design the layer between sensors and steering, then prove it on a real vehicle: L2 parking lateral control, wheel-speed and IMU pose estimation deployed on the car, and patent filings along the way.</p>
+          <ul class="facts mono">
+            <li>Lateral error 40–50 cm → mm-level, on the vehicle</li>
+            <li>3 patent filings</li>
+          </ul>
+        </div>
+        <div class="author">
+          <img src="assets/headshot.jpg" alt="Portrait of Devam Shah" width="96" height="96" class="headshot">
+          <div class="author-meta">
+            <b>Devam Shah</b><br>
+            Senior Software Engineer, KPIT<br>
+            Bengaluru, India
+          </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="stack" class="sec sec--paper" aria-label="§1 Stack">
-    <div class="wrap">
-      <div class="sec-head">
-        <p class="sec-kicker mono" aria-hidden="true">§1</p>
-        <h2 class="sec-title">Stack</h2>
-        <p class="sec-intro">Where my work sits in an autonomy pipeline, from raw sensors to a moving car.</p>
-      </div>
-      <figure id="stack-map" class="fig">
-        <noscript><p class="mono">Stack: Sense, Estimate, Plan, Control, Vehicle.</p></noscript>
+      <figure id="stack" class="fig hero-fig">
+        <div id="stack-map">
+          <noscript><p class="mono">Stack: Sense, Estimate, Plan, Control, Vehicle.</p></noscript>
+        </div>
         <figcaption><b>Fig. 0</b> Where my work sits in an autonomy stack. Blue rule = strongest layers. Dark cell = validated on a real vehicle. Select a layer to jump to its case studies.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section id="cases-section" class="sec sec--band" aria-label="§2 Case studies">
+  <section id="cases-section" class="sec sec--band" aria-label="Case studies">
     <div class="wrap">
       <div class="sec-head">
-        <p class="sec-kicker mono" aria-hidden="true">§2</p>
-        <h2 class="sec-title">Case studies</h2>
+        <h2 class="sec-title"><span class="sec-num mono">2</span>Case studies</h2>
         <p class="sec-intro">Each one: the problem, the key idea, a measured result and how far it has been validated.</p>
       </div>
       <div id="cases"></div>
@@ -89,11 +85,10 @@
     </div>
   </section>
 
-  <section id="track" class="sec sec--paper" aria-label="§3 Track record">
+  <section id="track" class="sec sec--paper" aria-label="Track record">
     <div class="wrap">
       <div class="sec-head">
-        <p class="sec-kicker mono" aria-hidden="true">§3</p>
-        <h2 class="sec-title">Track record</h2>
+        <h2 class="sec-title"><span class="sec-num mono">3</span>Track record</h2>
         <p class="sec-intro">Industry, research and competition robotics.</p>
       </div>
       <div id="timeline"></div>
@@ -101,17 +96,16 @@
     </div>
   </section>
 
-  <section id="contact" class="sec sec--band" aria-label="§4 Contact">
+  <section id="contact" class="sec sec--band" aria-label="Contact">
     <div class="wrap">
       <div class="sec-head">
-        <p class="sec-kicker mono" aria-hidden="true">§4</p>
-        <h2 class="sec-title">Contact</h2>
+        <h2 class="sec-title"><span class="sec-num mono">4</span>Contact</h2>
         <p class="sec-intro">Hiring for control, estimation or autonomy? Let's talk.</p>
       </div>
       <div class="contact">
         <p class="contact-email"><span id="email-text" class="mono">devamwork01@gmail.com</span>
-          <button id="copy-email" class="copy-btn mono" type="button">copy</button></p>
-        <p class="contact-links mono">
+          <button id="copy-email" class="copy-btn" type="button">Copy</button></p>
+        <p class="contact-links">
           <a href="https://www.linkedin.com/in/devam-shah-0a8918227" rel="noopener">LinkedIn</a>
           <a href="https://github.com/Devam-032" rel="noopener">GitHub</a>
           <a href="assets/Devam-Shah-Resume.pdf">Résumé (PDF)</a>
@@ -125,7 +119,7 @@
   <div class="wrap"><p class="noscript mono">This page renders its case studies with JavaScript. Without it, see the <a href="assets/Devam-Shah-Resume.pdf">résumé (Devam-Shah-Resume.pdf)</a> or write to devamwork01@gmail.com.</p></div>
 </noscript>
 
-<footer class="site-footer mono"><div class="wrap footer-in"><span>© Devam Shah</span><a href="#top">↑ top</a></div></footer>
+<footer class="site-footer"><div class="wrap footer-in"><span>© Devam Shah</span><a href="#top">Back to top</a></div></footer>
 <script defer src="js/csv.js"></script>
 <script defer src="js/charts.js"></script>
 <script defer src="js/data.js"></script>

@@ -20,9 +20,9 @@
   function renderStackMap(layers, opts) {
     var showField = !!(opts && opts.showFieldImage);
     var out = ['<div class="stack-map">'];
-    (layers || []).forEach(function (l) {
+    (layers || []).forEach(function (l, n) {
       var cls = 'layer layer--' + esc(l.id) + (STRONG[l.id] ? ' strong' : '');
-      out.push('<button type="button" class="' + cls + '" data-layer="' + esc(l.id) + '">');
+      out.push('<button type="button" class="' + cls + '" data-layer="' + esc(l.id) + '" style="--n:' + n + '">');
       if (l.id === 'vehicle' && showField) out.push('<span class="field-texture" aria-hidden="true"></span>');
       out.push('<span class="layer-num">' + esc(l.num) + '</span>');
       out.push('<span class="layer-name">' + esc(l.name) + '</span>');
@@ -44,7 +44,7 @@
     if (idx < 0) return '';
     return '<div class="evidence" aria-label="Evidence level: ' + esc(LEVELS[idx][1]) + '">' +
       LEVELS.map(function (l, i) {
-        return '<span class="ev-cell' + (i <= idx ? ' on' : '') + '">' + esc(l[1]) + '</span>';
+        return '<span class="ev-cell' + (i <= idx ? ' on' : '') + (i <= idx && l[0] === 'vehicle' ? ' vehicle' : '') + '">' + esc(l[1]) + '</span>';
       }).join('') + '</div>';
   }
 
@@ -59,11 +59,10 @@
   function renderCase(c) {
     var o = [];
     o.push('<article class="case" id="case-' + esc(c.id) + '" data-layers="' + esc((c.layers || []).join(' ')) + '" tabindex="-1">');
-    o.push('<div class="case-head"><span class="case-num">§' + esc(c.section) + '</span></div>');
-    o.push('<h3 class="case-title">' + esc(c.title) + '</h3>');
+    o.push('<h3 class="case-title"><span class="case-num mono">' + esc(c.section) + '</span>' + esc(c.title) + '</h3>');
     o.push('<div class="tags">' + (c.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>');
     o.push('<p class="case-summary">' + esc(c.summary) + '</p>');
-    o.push('<p class="case-result"><b>Result</b> ' + esc(c.result) + '</p>');
+    o.push('<p class="case-result">' + esc(c.result) + '</p>');
     if (c.equation) o.push('<div class="eq">' + c.equation + '</div>');
     o.push(renderEvidence(c.evidence));
     o.push('<figure class="fig" data-figure="' + esc(c.id) + '"></figure>');

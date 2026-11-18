@@ -87,8 +87,8 @@
     var id = nid();
     var s = open('Five-agent pipeline: an AV requirement passes through coverage checker, safety analyst, feature generator, step generator and fixer to produce feature files and step definitions for behave, with a ChromaDB standards store feeding the first two agents and a repair loop from fixer to step generator', id, 296);
     s += '<rect class="dg-box" x="8" y="8" width="464" height="52"/>';
-    s += tx('dg-text', 240, 30, 'ChromaDB · standards RAG', 'middle');
-    s += tx('dg-text', 240, 50, '(ISO 34502 · ISO 34503 · PAS 1883 · SOTIF)', 'middle');
+    s += tx('dg-text', 240, 30, 'ChromaDB, standards RAG', 'middle');
+    s += tx('dg-text', 240, 50, '(ISO 34502, 34503, PAS 1883, SOTIF)', 'middle');
     s += line(id, 'M180 60 L180 98', true) + line(id, 'M304 60 L304 98', true);
     s += boxLines(7, 98, 98, 56, ['AV', 'requirement']);
     s += boxLines(131, 98, 98, 56, ['1 Coverage', 'checker']);

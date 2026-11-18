@@ -27,7 +27,6 @@
 
   // ---- DOM behaviour ----
   var NS = 'http://www.w3.org/2000/svg';
-  var reduced = function () { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
 
   function setupHeader() {
     var header = document.querySelector('.site-header');
@@ -68,31 +67,6 @@
     Object.keys(links).forEach(function (k) { var el = document.getElementById(k); if (el) io.observe(el); });
   }
 
-  // Reveal on scroll. The hidden pre-state exists only when JS adds html.js-reveal, so the page is fully visible
-  // without JS, under prefers-reduced-motion, and with ?static=1 (used for screenshots, which never scroll).
-  function setupReveal() {
-    var staticMode = /[?&]static=1\b/.test(location.search);
-    if (staticMode || reduced() || typeof IntersectionObserver === 'undefined') return;
-    var sel = '.sec-head, article.case, .patent, .tl-item, .plate-item, .contact, #stack-map';
-    var els = document.querySelectorAll(sel);
-    els.forEach(function (el) { el.classList.add('reveal'); });
-    document.querySelectorAll('article.case').forEach(function (c) {
-      c.querySelectorAll('.ev-cell.on').forEach(function (cell, i) { cell.style.setProperty('--i', i); });
-    });
-    var vh = window.innerHeight || 800;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        // Tall elements may never reach 15% visible on a small screen, so also accept a quarter of the viewport.
-        if (e.isIntersecting && (e.intersectionRatio >= 0.15 || e.intersectionRect.height >= vh * 0.25)) {
-          e.target.classList.add('is-in');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: [0, 0.02, 0.05, 0.1, 0.15] });
-    document.documentElement.classList.add('js-reveal');
-    els.forEach(function (el) { io.observe(el); });
-  }
-
   function setupStackMap() {
     var cases = Array.prototype.slice.call(document.querySelectorAll('article.case'));
     document.querySelectorAll('button.layer').forEach(function (b) {
@@ -101,7 +75,7 @@
       var hint = document.createElement('span');
       hint.className = 'layer-hint';
       hint.setAttribute('aria-hidden', 'true');
-      hint.textContent = linked.length ? '→ ' + linked.length + (linked.length === 1 ? ' case study' : ' case studies') : 'outside the pipeline';
+      hint.textContent = linked.length ? linked.length + (linked.length === 1 ? ' case study' : ' case studies') : 'outside the pipeline';
       b.appendChild(hint);
       function on() { linked.forEach(function (a) { a.classList.add('is-linked'); }); }
       function off() { linked.forEach(function (a) { a.classList.remove('is-linked'); }); }
@@ -203,7 +177,6 @@
     setupHeader();
     setupScrollspy();
     setupStackMap();
-    setupReveal();
   }
 
   return { nearestIndex: nearestIndex, progress: progress, init: init, attachChart: attachChart };

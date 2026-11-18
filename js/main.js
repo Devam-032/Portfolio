@@ -38,7 +38,7 @@
     try {
       if (f.type === 'diagram') {
         var fn = { controlLoop: 'controlLoopSVG', fusion: 'fusionSVG', agents: 'agentsSVG' }[f.diagram];
-        return Promise.resolve('<div class="dg-scroll" tabindex="0" role="region" aria-label="Diagram, scroll sideways">' + S[fn]() + '</div><p class="dg-hint">↔ swipe to see the full diagram</p>' + caption(c));
+        return Promise.resolve('<div class="dg-scroll" tabindex="0" role="region" aria-label="Diagram, scroll sideways">' + S[fn]() + '</div><p class="dg-hint">Swipe sideways to see the full diagram</p>' + caption(c));
       }
       if (f.type === 'image') {
         return Promise.resolve('<img src="' + esc(f.src) + '" alt="' + esc(f.caption) + '" loading="lazy">' + caption(c));
@@ -136,7 +136,7 @@
     if (cb && et) {
       cb.addEventListener('click', function () {
         var done = function () {
-          var old = cb.textContent; cb.textContent = 'copied';
+          var old = cb.textContent; cb.textContent = 'Copied';
           setTimeout(function () { cb.textContent = old; }, 1500);
         };
         var select = function () {

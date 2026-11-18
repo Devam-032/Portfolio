@@ -118,9 +118,9 @@
     {
       id: 'agentic-validation', section: '2.6', layers: [],
       title: 'Agentic validation pipeline for safety requirements',
-      tags: ['Tooling', 'LangGraph', 'RAG', 'BDD'],
+      tags: ['Tooling', 'LangGraph', 'RAG', 'BDD', 'Tested end to end'],
       summary: 'A LangGraph pipeline that turns one AV safety requirement into a runnable Behave test suite. Five agents hand off in order: a RAG coverage checker (ChromaDB cosine search, de-duplication), an ISO safety analyst that writes an 8-scenario blueprint from the standards and an ODD catalogue, a Gherkin feature generator with a compliance check, a step-definition generator with an ast.parse guard and a self-correcting loop, and a fixer that repairs ambiguous or duplicate steps. Standards (ISO 34502, BS ISO 34503, PAS 1883, SOTIF) are indexed into ChromaDB with bge-m3 embeddings. Runs on local LLMs through Ollama.',
-      result: 'Requirement in, executable Gherkin features and step definitions out, grounded in the standards, with per-agent token and timing logs.',
+      result: 'Tested end to end: a new AV safety requirement goes in, and Behave runs the generated features and step definitions, passing.',
       evidence: null,
       figure: { type: 'diagram', diagram: 'agents', caption: 'The five-agent pipeline. Each agent passes its artifact to the next through shared LangGraph state.' },
       links: []
