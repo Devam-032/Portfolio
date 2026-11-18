@@ -65,19 +65,19 @@
       figure: {
         type: 'csvChart', src: 'assets/stanley-vs-lqr.csv',
         chart: {
-          xCol: 's_m', xLabel: 'Distance along road (m)', yLabel: 'Cross-track error (m)',
+          xCol: 's_m', xMin: 10, xLabel: 'Distance along road (m)', yLabel: 'Cross-track error (m)',
           series: [
             { col: 'cte_stanley_m', label: 'Stanley', role: 'secondary' },
             { col: 'cte_lqr_m', label: 'LQR', role: 'primary' }
           ]
         },
-        caption: 'Cross-track error along the road, simulation.'
+        caption: 'Cross-track error along the road after the first 10 m (the same window as the statistics), simulation.'
       },
       stats: [
         { label: 'RMS cross-track error', before: '0.062', after: '0.012', unit: 'm' },
         { label: 'Max cross-track error', before: '0.161', after: '0.044', unit: 'm' }
       ],
-      links: [{ label: 'Source on GitHub', href: 'https://github.com/Devam-032/carla-control-ws/tree/feature/road-reference-live-commands' }]
+      links: [{ label: 'Source on GitHub', href: 'https://github.com/Devam-032/carla-control-ws' }]
     },
     {
       id: 'ekf-loc', section: '2.4', layers: ['sense', 'estimate'],

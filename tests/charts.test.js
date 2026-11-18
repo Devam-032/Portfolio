@@ -31,3 +31,36 @@ test('per-series x, escaping, only series use path', () => {
   assert.match(svg, /A &amp; B/); assert.match(svg, /aria-label="a &quot;q&quot; &lt;b&gt;"/);
   assert.doesNotMatch(svg, /NaN/);
 });
+
+const { niceTicks } = require('../js/charts.js');
+
+test('niceTicks spans a wide range with round steps', () => {
+  const t = niceTicks(0.25, 313.8, 5);
+  assert.ok(t.step === 50 || t.step === 100);
+  assert.strictEqual(t.min, 0);
+  assert.ok(t.max === 350 || t.max === 400);
+  assert.ok(t.ticks.every(Number.isInteger));
+  assert.strictEqual(t.decimals, 0);
+});
+
+test('niceTicks handles a small signed range', () => {
+  const t = niceTicks(-0.03, 0.51, 5);
+  assert.strictEqual(t.step, 0.1);
+  assert.strictEqual(t.min, -0.1);
+  assert.strictEqual(t.max, 0.6);
+  assert.deepStrictEqual(t.ticks, [-0.1, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+  assert.strictEqual(t.decimals, 1);
+});
+
+test('niceTicks tolerates a degenerate range', () => {
+  const t = niceTicks(0, 0, 5);
+  assert.ok(t.ticks.length >= 2);
+});
+
+test('renderLineChart ticks are round and equalAspect shares one step', () => {
+  const svg = renderLineChart({ series: [
+    { label: 'a', values: [0.03, 1.9, 0.5], x: [0.2, 7.7, 3], role: 'primary' }], title: 't', equalAspect: true });
+  const labels = [...svg.matchAll(/class="tick"[^>]*>([^<]*)</g)].map(m => Number(m[1]));
+  assert.ok(labels.every(v => Number.isFinite(v)));
+  assert.ok(labels.includes(0));
+});

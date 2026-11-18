@@ -16,8 +16,13 @@
       (f.label ? ' <span class="illustrative">' + (f.label === 'simplified' ? 'Simplified' : 'Illustrative') + '</span>' : '') + '</figcaption>';
   }
 
+  function filterRows(rows, col, xMin) {
+    if (!col || typeof xMin !== 'number') return rows;
+    return rows.filter(function (r) { return !(typeof r[col] === 'number' && r[col] < xMin); });
+  }
+
   function buildChart(c, parsed) {
-    var ch = c.figure.chart, rows = parsed.rows;
+    var ch = c.figure.chart, rows = filterRows(parsed.rows, ch.xCol, ch.xMin);
     var perSeries = ch.series.some(function (s) { return s.xCol; });
     var series = ch.series.map(function (s) {
       var o = { label: s.label, role: s.role, values: rows.map(function (r) { return r[s.col]; }) };
@@ -153,5 +158,5 @@
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', init);
   }
-  return { loadFigure: loadFigure };
+  return { loadFigure: loadFigure, filterRows: filterRows };
 });

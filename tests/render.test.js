@@ -67,3 +67,12 @@ test('case has no RESULT label and 2.6 result is the end-to-end claim', () => {
   assert.strictEqual(c.evidence, null); assert.ok(c.tags.includes('Tested end to end'));
   assert.doesNotMatch(R.renderCase(c), /§/);
 });
+
+test('chart.xMin drops rows before the window', async () => {
+  const c = JSON.parse(JSON.stringify(D.CASES.find(c => c.id === 'stanley-lqr')));
+  const rows = ['s_m,cte_stanley_m,cte_lqr_m']; for (let s = 0; s <= 20; s++) rows.push(s + ',0.1,' + (s < 10 ? 0.5 : 0.01));
+  const out = await loadFigure(c, () => Promise.resolve({ ok: true, text: () => Promise.resolve(rows.join('\n')) }));
+  const xs = [...out.matchAll(/class="tick" x="[^"]*" y="[^"]*" text-anchor="middle">([^<]*)</g)].map(m => Number(m[1]));
+  assert.ok(xs.length >= 2 && Math.min(...xs) >= 10);
+  assert.doesNotMatch(out, /,0\.5[;"]/);
+});

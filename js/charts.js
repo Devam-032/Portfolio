@@ -15,6 +15,35 @@
     return String(Number(s));
   }
 
+  function decimalsFor(step) {
+    for (var d = 0; d < 10; d++) { if (Math.abs(Math.round(step * Math.pow(10, d)) - step * Math.pow(10, d)) < 1e-9) return d; }
+    return 10;
+  }
+  function ticksForStep(min, max, step) {
+    var lo = Math.floor(min / step + 1e-9), hi = Math.ceil(max / step - 1e-9);
+    if (hi === lo) hi = lo + 1;
+    var d = decimalsFor(step), ticks = [];
+    for (var k = lo; k <= hi; k++) ticks.push(Number((k * step).toFixed(d)));
+    return { ticks: ticks, min: ticks[0], max: ticks[ticks.length - 1], step: step, decimals: d };
+  }
+  function niceStep(range, count) {
+    var raw = range / Math.max(1, count - 1);
+    if (!(raw > 0) || !Number.isFinite(raw)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(raw))), best = null, bd = Infinity;
+    [1, 2, 2.5, 5, 10].forEach(function (m) {
+      var dist = Math.abs(Math.log(m * p / raw));
+      if (dist < bd) { bd = dist; best = m * p; }
+    });
+    return best;
+  }
+  // Standard nice-number ticks (steps 1, 2, 2.5, 5 x 10^k); the domain grows to the nice bounds.
+  function niceTicks(min, max, count) {
+    count = count || 5;
+    if (!(max > min)) { var c = isNum(min) ? min : 0; min = c - 0.5; max = c + 0.5; }
+    return ticksForStep(min, max, niceStep(max - min, count));
+  }
+  function fmtTick(v, d) { return v === 0 ? '0' : v.toFixed(d); }
+
   function computeStats(values) {
     var v = (values || []).filter(isNum);
     if (!v.length) return { rms: 0, maxAbs: 0, mean: 0, n: 0 };
@@ -45,8 +74,12 @@
     if (!any) return '';
     if (xmax === xmin) { xmin -= 0.5; xmax += 0.5; }
     if (ymax === ymin) { ymin -= 0.5; ymax += 0.5; }
-    var ypad = (ymax - ymin) * 0.05;
-    ymin -= ypad; ymax += ypad;
+    var xt = niceTicks(xmin, xmax, 5), yt = niceTicks(ymin, ymax, 5);
+    if (opts.equalAspect) {
+      var st = Math.max(xt.step, yt.step);
+      xt = ticksForStep(xmin, xmax, st); yt = ticksForStep(ymin, ymax, st);
+    }
+    xmin = xt.min; xmax = xt.max; ymin = yt.min; ymax = yt.max;
 
     var L = 74, R = 14, T = 40, B = 52;
     var pw = width - L - R, ph = height - T - B;
@@ -66,18 +99,16 @@
       ' data-x="' + [xmin, cx, sx].join(',') + '" data-y="' + [ymin, cy, ph, sy].join(',') + '">');
     if (opts.title) out.push('<title>' + esc(opts.title) + '</title>');
 
-    // y ticks (5) with grid lines
-    for (var i = 0; i < 5; i++) {
-      var yv = ymin + (ymax - ymin) * i / 4, yy = py(yv);
+    yt.ticks.forEach(function (yv) {
+      var yy = py(yv);
       out.push('<line class="grid" x1="' + r1(cx) + '" y1="' + yy + '" x2="' + r1(cx + pw) + '" y2="' + yy + '"/>');
-      out.push('<text class="tick" x="' + r1(cx - 6) + '" y="' + r1(yy + 4) + '" text-anchor="end">' + esc(fmt(yv)) + '</text>');
-    }
-    // x ticks (5)
-    for (var j = 0; j < 5; j++) {
-      var xv = xmin + (xmax - xmin) * j / 4, xx = px(xv);
+      out.push('<text class="tick" x="' + r1(cx - 6) + '" y="' + r1(yy + 4) + '" text-anchor="end">' + esc(fmtTick(yv, yt.decimals)) + '</text>');
+    });
+    xt.ticks.forEach(function (xv) {
+      var xx = px(xv);
       out.push('<line class="tick-mark" x1="' + xx + '" y1="' + r1(cy + ph) + '" x2="' + xx + '" y2="' + r1(cy + ph + 4) + '"/>');
-      out.push('<text class="tick" x="' + xx + '" y="' + r1(cy + ph + 19) + '" text-anchor="middle">' + esc(fmt(xv)) + '</text>');
-    }
+      out.push('<text class="tick" x="' + xx + '" y="' + r1(cy + ph + 19) + '" text-anchor="middle">' + esc(fmtTick(xv, xt.decimals)) + '</text>');
+    });
     if (ymin < 0 && ymax > 0) {
       out.push('<line class="zero" x1="' + r1(cx) + '" y1="' + py(0) + '" x2="' + r1(cx + pw) + '" y2="' + py(0) + '"/>');
     }
@@ -114,5 +145,5 @@
     return out.join('');
   }
 
-  return { computeStats: computeStats, renderLineChart: renderLineChart };
+  return { niceTicks: niceTicks, computeStats: computeStats, renderLineChart: renderLineChart };
 });
