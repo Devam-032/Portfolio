@@ -74,8 +74,8 @@
         caption: 'Cross-track error along the road, simulation.'
       },
       stats: [
-        { label: 'RMS cross-track error', before: 0.062, after: 0.012, unit: 'm' },
-        { label: 'Max cross-track error', before: 0.161, after: 0.044, unit: 'm' }
+        { label: 'RMS cross-track error', before: '0.062', after: '0.012', unit: 'm' },
+        { label: 'Max cross-track error', before: '0.161', after: '0.044', unit: 'm' }
       ],
       links: [{ label: 'Source on GitHub', href: 'https://github.com/Devam-032/carla-control-ws/tree/feature/road-reference-live-commands' }]
     },
@@ -100,8 +100,8 @@
         caption: 'Estimated paths against ground truth, simulation.'
       },
       stats: [
-        { label: 'Mean position error', before: 0.30, after: 0.043, unit: 'm' },
-        { label: 'Max position error', before: 0.70, after: 0.10, unit: 'm' }
+        { label: 'Mean position error', before: '0.30', after: '0.043', unit: 'm' },
+        { label: 'Max position error', before: '0.70', after: '0.10', unit: 'm' }
       ],
       links: [{ label: 'Source on GitHub', href: 'https://github.com/Devam-032/ekf_localization_ros2' }]
     },

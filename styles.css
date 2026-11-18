@@ -63,6 +63,7 @@ button.layer--vehicle:hover{background:var(--car);filter:brightness(1.12)}
 article.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 28px;border-top:1px solid var(--ink);padding:18px 0 28px;margin-top:10px;transition:background .6s}
 article.case>*{grid-column:1}
 article.case>figure,article.case>.case-fig{grid-column:2;grid-row:1 / span 6}
+article.case>figure,article.case>.case-fig{align-self:start}
 article.case.is-target{background:color-mix(in srgb,var(--blue) 10%,transparent)}
 .case-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .case-num{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
@@ -72,7 +73,7 @@ article.case.is-target{background:color-mix(in srgb,var(--blue) 10%,transparent)
 .case-summary{margin:6px 0;color:var(--muted)}
 .case-result{font-size:14px;line-height:1.6;margin:6px 0}
 .case-result b{font-family:var(--mono);font-weight:500}
-.eq{font-family:var(--serif);font-style:italic;font-size:15px;padding:8px 12px;border-left:3px solid var(--blue);margin:10px 0}
+.eq{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","IBM Plex Serif",serif;font-style:italic;font-size:15px;padding:8px 12px;border-left:3px solid var(--blue);margin:10px 0}
 .evidence{display:flex;margin-top:8px;font-family:var(--mono);font-size:11px}
 .ev-cell{padding:4px 9px;border:1px solid var(--rule);color:var(--muted);margin-right:-1px}
 .ev-cell.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}

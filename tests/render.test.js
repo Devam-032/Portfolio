@@ -50,3 +50,7 @@ test('illustrative diagrams are labelled', () => {
   const G = require('../js/diagrams.js');
   for (const f of ['controlLoopSVG','fusionSVG','agentsSVG']) assert.match(G[f](), /Illustrative/);
 });
+test('stats keep published trailing zeros', () => {
+  const html = R.renderStatsTable(D.CASES.find(c => c.id === 'ekf-loc').stats);
+  assert.match(html, />0\.30</); assert.match(html, />0\.10</);
+});
