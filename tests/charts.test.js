@@ -64,3 +64,11 @@ test('renderLineChart ticks are round and equalAspect shares one step', () => {
   assert.ok(labels.every(v => Number.isFinite(v)));
   assert.ok(labels.includes(0));
 });
+
+test('non-equalAspect chart keeps x domain at the data extent', () => {
+  const svg = renderLineChart({ x: [10, 150, 314], series: [{ label: 'a', values: [0, 1, 0.5], role: 'primary' }], title: 't' });
+  const dx = svg.match(/data-x="([^"]*)"/)[1].split(',').map(Number);
+  assert.strictEqual(dx[0], 10);
+  const labels = [...svg.matchAll(/class="tick" x="[^"]*" y="[^"]*" text-anchor="middle">([^<]*)</g)].map(m => Number(m[1]));
+  assert.deepStrictEqual(labels, [50, 100, 150, 200, 250, 300]);
+});

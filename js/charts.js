@@ -79,7 +79,13 @@
       var st = Math.max(xt.step, yt.step);
       xt = ticksForStep(xmin, xmax, st); yt = ticksForStep(ymin, ymax, st);
     }
-    xmin = xt.min; xmax = xt.max; ymin = yt.min; ymax = yt.max;
+    if (opts.equalAspect) { xmin = xt.min; xmax = xt.max; }
+    else {
+      // x domain stays at the data extent; nice ticks sit inside it.
+      xt = niceTicks(xmin, xmax, 7);
+      xt = { ticks: xt.ticks.filter(function (t) { return t >= xmin - 1e-9 && t <= xmax + 1e-9; }), decimals: xt.decimals };
+    }
+    ymin = yt.min; ymax = yt.max;
 
     var L = 74, R = 14, T = 40, B = 52;
     var pw = width - L - R, ph = height - T - B;
