@@ -13,7 +13,7 @@
     var n = S.CASES.indexOf(c) + 1;
     var f = c.figure || {};
     return '<figcaption><b>Fig. ' + n + '</b> ' + esc(f.caption) +
-      (f.illustrative ? ' <span class="illustrative">Illustrative</span>' : '') + '</figcaption>';
+      (f.label ? ' <span class="illustrative">' + (f.label === 'simplified' ? 'Simplified' : 'Illustrative') + '</span>' : '') + '</figcaption>';
   }
 
   function buildChart(c, parsed) {

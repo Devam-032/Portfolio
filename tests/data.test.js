@@ -4,10 +4,10 @@ test('data is valid', () => assert.deepStrictEqual(D.validateData(D), []));
 test('layer order', () => assert.deepStrictEqual(D.LAYERS.map(l => l.id), ['sense','estimate','plan','control','vehicle']));
 test('only KPIT cases claim vehicle evidence', () =>
   assert.deepStrictEqual(D.CASES.filter(c => c.evidence === 'vehicle').map(c => c.id).sort(), ['parking-lateral','wss-imu-pose']));
-test('confidential cases use illustrative diagrams', () => {
+test('confidential KPIT cases use simplified diagrams', () => {
   for (const id of ['parking-lateral','wss-imu-pose']) {
     const c = D.CASES.find(x => x.id === id);
-    assert.strictEqual(c.figure.type, 'diagram'); assert.strictEqual(c.figure.illustrative, true);
+    assert.strictEqual(c.figure.type, 'diagram'); assert.strictEqual(c.figure.label, 'simplified');
   }
 });
 test('validateData catches bad layer and evidence', () => {

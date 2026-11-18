@@ -37,10 +37,10 @@
       id: 'parking-lateral', section: '2.1', layers: ['control', 'vehicle'],
       title: 'Heading-based lateral control for Level 2 parking',
       tags: ['Control', 'Vehicle', 'Autonomous parking'],
-      summary: 'Sole designer and developer of a heading-based lateral control algorithm for a Level 2 Autonomous Parking system. Validated on vehicle hardware.',
+      summary: "Took over the lateral controller of a Level 2 automated parking function. It only corrected lateral deviation, and that loop was in broken pieces. I repaired the lateral loop, added heading control using a two-point heading error (the path direction between two points ahead of the vehicle versus the vehicle's heading), and combined both into one controller that drives the error to zero.",
       result: 'Lateral positioning error cut from 40–50 cm to millimeter-level on the vehicle.',
       evidence: 'vehicle',
-      figure: { type: 'diagram', diagram: 'controlLoop', illustrative: true, caption: 'Illustrative control loop. Not the production design.' },
+      figure: { type: 'diagram', diagram: 'controlLoop', label: 'simplified', caption: 'Simplified structure: two-point heading error and lateral deviation feed one steering controller. No production parameters or data shown.' },
       stats: [{ label: 'Lateral positioning error', before: '40–50 cm', after: 'millimeter-level', unit: '' }],
       links: []
     },
@@ -48,10 +48,10 @@
       id: 'wss-imu-pose', section: '2.2', layers: ['estimate', 'vehicle'],
       title: 'Wheel-speed and IMU pose estimation',
       tags: ['Estimation', 'Sensor fusion', 'Vehicle'],
-      summary: 'Multi-sensor fusion of wheel speed sensors and IMU data for real-time vehicle pose in the local frame.',
+      summary: 'Vehicle state estimation from on-board sensors only. The IMU drives the prediction step (yaw rate and acceleration propagate the state), and the wheel-speed sensors correct it (measured speed and wheel-based yaw rate), giving real-time pose in the local frame.',
       result: 'Deployed and proven on the vehicle as a standalone feature at millimeter-level accuracy.',
       evidence: 'vehicle',
-      figure: { type: 'diagram', diagram: 'fusion', illustrative: true, caption: 'Illustrative fusion block diagram. Not the production design.' },
+      figure: { type: 'diagram', diagram: 'fusion', label: 'simplified', caption: 'Simplified structure: IMU predicts, wheel-speed sensors correct. No production parameters or data shown.' },
       links: []
     },
     {
@@ -118,11 +118,11 @@
     {
       id: 'agentic-validation', section: '2.6', layers: [],
       title: 'Agentic validation pipeline for safety requirements',
-      tags: ['Tooling', 'LangGraph', 'RAG'],
-      summary: 'A 5-agent LangGraph pipeline for validating automotive safety requirements. ChromaDB provides RAG over ISO 34502, BS ISO 34503 and PAS 1883, Behave runs BDD scenarios, and a ctypes MATLAB bridge handles co-simulation. Uses local LLMs (LLaMA 3.1, Qwen).',
-      result: 'Working tooling pipeline. It is a validation tool, not a vehicle feature.',
+      tags: ['Tooling', 'LangGraph', 'RAG', 'BDD'],
+      summary: 'A LangGraph pipeline that turns one AV safety requirement into a runnable Behave test suite. Five agents hand off in order: a RAG coverage checker (ChromaDB cosine search, de-duplication), an ISO safety analyst that writes an 8-scenario blueprint from the standards and an ODD catalogue, a Gherkin feature generator with a compliance check, a step-definition generator with an ast.parse guard and a self-correcting loop, and a fixer that repairs ambiguous or duplicate steps. Standards (ISO 34502, BS ISO 34503, PAS 1883, SOTIF) are indexed into ChromaDB with bge-m3 embeddings. Runs on local LLMs through Ollama.',
+      result: 'Requirement in, executable Gherkin features and step definitions out, grounded in the standards, with per-agent token and timing logs.',
       evidence: null,
-      figure: { type: 'diagram', diagram: 'agents', illustrative: true, caption: 'Illustrative agent layout.' },
+      figure: { type: 'diagram', diagram: 'agents', caption: 'The five-agent pipeline. Each agent passes its artifact to the next through shared LangGraph state.' },
       links: []
     }
   ];

@@ -46,11 +46,16 @@ test('plate, timeline, patents render', () => {
   assert.match(R.renderTimeline(D.TIMELINE), /<ol class="timeline"/);
   assert.match(R.renderPatents(D.PATENTS), /class="patent-status"/);
 });
-test('illustrative diagrams are labelled', () => {
+test('real diagrams are accessible; simplified cases are labelled', () => {
   const G = require('../js/diagrams.js');
-  for (const f of ['controlLoopSVG','fusionSVG','agentsSVG']) assert.match(G[f](), /Illustrative/);
+  for (const f of ['controlLoopSVG','fusionSVG','agentsSVG']) { assert.match(G[f](), /^<svg class="diagram"/); assert.match(G[f](), /aria-label="[^"]+"/); }
 });
 test('stats keep published trailing zeros', () => {
   const html = R.renderStatsTable(D.CASES.find(c => c.id === 'ekf-loc').stats);
   assert.match(html, />0\.30</); assert.match(html, />0\.10</);
+});
+test('simplified cases carry the Simplified label', async () => {
+  const c = D.CASES.find(x => x.id === 'parking-lateral');
+  assert.match(await loadFigure(c), />Simplified</);
+  assert.doesNotMatch(await loadFigure(D.CASES.find(x => x.id === 'agentic-validation')), /class="illustrative"/);
 });
