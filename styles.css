@@ -41,7 +41,7 @@ p{max-width:68ch}
 /* hero */
 .hero{padding-block:clamp(32px,6vw,72px) clamp(40px,6vw,72px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:end;margin-bottom:clamp(28px,4vw,44px)}
-h1{font-family:var(--serif);font-weight:600;font-size:var(--fs-display);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em;max-width:30ch}
+h1{font-family:var(--serif);font-weight:600;font-size:var(--fs-display);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em;max-width:26ch}
 .abstract{font-size:var(--fs-lead);line-height:1.6;color:var(--ink);max-width:62ch;margin:0}
 .facts{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 32px;font-size:var(--fs-small);color:var(--ink)}
 .author{display:flex;align-items:center;gap:14px}
@@ -106,8 +106,8 @@ article.case.is-linked{outline-color:color-mix(in srgb,var(--blue) 55%,transpare
 .eq{font-family:"Cambria Math","STIX Two Math","Latin Modern Math","IBM Plex Serif",serif;font-style:italic;font-size:17px;padding:8px 12px;border-left:3px solid var(--blue);margin:10px 0}
 .evidence{display:flex;margin-top:10px;font-family:var(--mono);font-size:var(--fs-label)}
 .ev-cell{padding:5px 10px;border:1px solid var(--rule);color:var(--muted);margin-right:-1px}
-.ev-cell.on{color:var(--blue);border-color:var(--blue)}
-.ev-cell.on.vehicle{background:var(--car);color:var(--car-ink);border-color:var(--car)}
+.ev-cell.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ev-cell.on.vehicle{background:var(--car);color:var(--car-ink);border-color:var(--car);box-shadow:inset 0 0 0 2px var(--blue)}
 .case-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:var(--fs-small)}
 .illustrative{font-size:var(--fs-label);color:var(--muted)}
 table.stats{border-collapse:collapse;width:100%;font-size:var(--fs-small);margin-top:10px}
@@ -192,6 +192,10 @@ html.hero-anim .layer--vehicle .layer-title{animation:car-up .7s ease-out .55s b
   .wrap{max-width:1200px;padding-left:calc(var(--gutter) + 88px)}
   /* hanging numerals: set in the left margin, outside the text measure */
   .sec-num,.case-num{position:absolute;right:100%;margin:0 24px 0 0;width:56px;text-align:right}
+  .hero-copy{display:contents}
+  h1{grid-column:1 / -1}
+  .abstract,.facts{grid-column:1}
+  .author{grid-column:2;grid-row:2 / span 2;align-self:end}
   .sec-num{line-height:1.833}
   .case-num{line-height:2}
 }
