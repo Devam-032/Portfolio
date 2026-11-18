@@ -1,82 +1,53 @@
 # Devam Shah — Portfolio
 
-A single-page, terminal-themed portfolio site for Devam Shah — Senior Software Engineer working on autonomous systems (control, state estimation, sensor fusion, motion planning).
+A static single-page portfolio: "Control and estimation, validated beyond simulation." It presents an autonomy stack map, case studies with an evidence level for each (simulation, hardware, vehicle), a track record and contact details. There is a light theme and a dark "blueprint" theme.
 
-**Live site:** [devam-032.github.io/Portfolio](https://devam-032.github.io/Portfolio/)
+**Live site:** https://devam-032.github.io/Portfolio/
 
-## Overview
-
-The site is built as a CRT/terminal-style interface with a JetBrains Mono typeface, scanline overlay, and a live IST clock. It walks through:
-
-- **About** — background and focus areas
-- **Skills** — control & estimation, planning, robotics software, languages/tools
-- **Experience** — KPIT Technologies, IIT Madras research internship
-- **Projects** — TurtleBot3 scan-to-plan pipeline, CARLA + ROS 2 lateral control stack, EKF landmark localization
-- **Contact** — email, phone, GitHub, LinkedIn, résumé download
-
-## Features
-
-- Three selectable accent themes (mono / phosphor green / amber), persisted across visits
-- Toggleable CRT scanline effect
-- Animated typewriter line cycling through focus areas
-- Scroll-triggered reveal animations
-- Fully responsive nav (collapses on smaller screens)
-
-## Tech Stack
-
-- HTML5
-- Vanilla JavaScript (`support.js`)
-- Inline CSS — no external CSS framework
-- Google Fonts (JetBrains Mono)
-
-No build step, no dependencies, no package manager required.
-
-## Project Structure
+## Structure
 
 ```
-.
-├── index.html      # Markup, inline styles, and component logic
-├── support.js      # Runtime support script for the page
-└── assets/         # Images, GIFs, video demos, résumé PDF
+index.html        static shell (header, hero, section containers, contact)
+styles.css        design tokens (light + blueprint), layout, responsive rules
+js/csv.js         CSV parser
+js/charts.js      statistics and SVG line charts
+js/data.js        all content: layers, case studies, patents, timeline, validateData
+js/diagrams.js    illustrative SVG diagrams
+js/render.js      pure HTML-string renderers
+js/main.js        DOM wiring: render, figures, theme toggle, lazy video
+assets/           images, video loops, posters, CSVs, resume
+tools/            build_media.py (reproducible media prep)
+tests/            node --test suites
 ```
 
-## Running Locally
+No build step, framework or package manager. Modules use a small UMD pattern so the same files load in the browser (classic `<script defer>`) and in Node tests.
 
-Since this is a static site with no build step, just open it directly:
+## Run locally
 
-```bash
-git clone https://github.com/Devam-032/Portfolio.git
-cd Portfolio
-open index.html        # macOS
-# or just double-click index.html
+```
+python -m http.server 8080
 ```
 
-For a local dev server (recommended, avoids any `file://` quirks):
+Then open http://localhost:8080/. Add `?theme=light` or `?theme=dark` to force a theme.
 
-```bash
-npx serve .
+## Tests
+
+```
+node --test
 ```
 
-## Deployment
+## Adding a case study
 
-Hosted via **GitHub Pages**, deployed from the `main` branch root.
+Add an entry to `CASES` in `js/data.js` (copy an existing one). Each case needs an `id`, `layers`, `title`, `summary`, `evidence` (`sim`, `hw` or `vehicle`) and a `figure` of type `csvChart`, `image`, `video` or `diagram`. `validateData` and the tests reject malformed entries, so run `node --test` after editing.
 
-To redeploy after changes:
+## Data files
 
-```bash
-git add .
-git commit -m "update portfolio"
-git push origin main
-```
+Charts are drawn from CSVs in `assets/`. If a CSV is missing, the case falls back to its summary statistics table.
 
-GitHub Pages automatically rebuilds the site within a minute or two of the push.
+- `assets/stanley-vs-lqr.csv`: columns `s_m, cte_stanley_m, cte_lqr_m`
+- `assets/ekf-paths.csv`: columns `gt_x, gt_y, odom_x, odom_y, ekf_x, ekf_y`
 
-## Contact
+## Other switches
 
-- **Email:** devamwork01@gmail.com
-- **LinkedIn:** [linkedin.com/in/devam-shah-0a8918227](https://linkedin.com/in/devam-shah-0a8918227)
-- **GitHub:** [@Devam-032](https://github.com/Devam-032)
-
----
-
-© 2026 Devam Shah · Bengaluru, India
+- `SHOW_FIELD_IMAGE` in `js/data.js` toggles the faint monochrome texture behind the Vehicle layer.
+- `tools/build_media.py` regenerates the crops, posters and re-encoded videos in `assets/`. See its docstring for arguments (needs Pillow and ffmpeg).
