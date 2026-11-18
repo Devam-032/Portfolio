@@ -1,0 +1,115 @@
+(function (root, factory) {
+  var api = factory(root.Site || {});
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.Site = Object.assign(root.Site || {}, api);
+})(typeof self !== 'undefined' ? self : this, function (Site) {
+  function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function r1(n) { return Math.round(n * 10) / 10; }
+  function fmt(v) {
+    if (v === 0) return '0';
+    var a = Math.abs(v);
+    var s = a >= 100 ? v.toFixed(0) : a >= 1 ? v.toFixed(1) : a >= 0.01 ? v.toFixed(2) : v.toPrecision(2);
+    return String(Number(s));
+  }
+
+  function computeStats(values) {
+    var v = (values || []).filter(isNum);
+    if (!v.length) return { rms: 0, maxAbs: 0, mean: 0, n: 0 };
+    var sum = 0, sq = 0, maxAbs = 0;
+    v.forEach(function (x) { sum += x; sq += x * x; if (Math.abs(x) > maxAbs) maxAbs = Math.abs(x); });
+    return { rms: Math.sqrt(sq / v.length), maxAbs: maxAbs, mean: sum / v.length, n: v.length };
+  }
+
+  function renderLineChart(opts) {
+    var width = opts.width || 640, height = opts.height || 300;
+    var series = (opts.series || []).map(function (s) {
+      var xs = s.x || opts.x || [];
+      var pts = [];
+      for (var i = 0; i < s.values.length; i++) {
+        pts.push(isNum(xs[i]) && isNum(s.values[i]) ? { x: xs[i], y: s.values[i] } : null);
+      }
+      return { label: s.label, role: s.role, pts: pts };
+    });
+    var xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity, any = false;
+    series.forEach(function (s) {
+      s.pts.forEach(function (p) {
+        if (!p) return;
+        any = true;
+        if (p.x < xmin) xmin = p.x; if (p.x > xmax) xmax = p.x;
+        if (p.y < ymin) ymin = p.y; if (p.y > ymax) ymax = p.y;
+      });
+    });
+    if (!any) return '';
+    if (xmax === xmin) { xmin -= 0.5; xmax += 0.5; }
+    if (ymax === ymin) { ymin -= 0.5; ymax += 0.5; }
+    var ypad = (ymax - ymin) * 0.05;
+    ymin -= ypad; ymax += ypad;
+
+    var L = 56, R = 16, T = 34, B = 44;
+    var pw = width - L - R, ph = height - T - B;
+    var cx = L, cy = T, sx = pw / (xmax - xmin), sy = ph / (ymax - ymin);
+    if (opts.equalAspect) {
+      var k = Math.min(sx, sy);
+      var usedW = k * (xmax - xmin), usedH = k * (ymax - ymin);
+      cx = L + (pw - usedW) / 2; cy = T + (ph - usedH) / 2;
+      sx = sy = k; pw = usedW; ph = usedH;
+    }
+    function px(x) { return r1(cx + (x - xmin) * sx); }
+    function py(y) { return r1(cy + ph - (y - ymin) * sy); }
+
+    var out = [];
+    out.push('<svg xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 ' + width + ' ' + height +
+      '" width="' + width + '" height="' + height + '" role="img" aria-label="' + esc(opts.title || '') + '">');
+    if (opts.title) out.push('<title>' + esc(opts.title) + '</title>');
+
+    // y ticks (5) with grid lines
+    for (var i = 0; i < 5; i++) {
+      var yv = ymin + (ymax - ymin) * i / 4, yy = py(yv);
+      out.push('<line class="grid" x1="' + r1(cx) + '" y1="' + yy + '" x2="' + r1(cx + pw) + '" y2="' + yy + '"/>');
+      out.push('<text class="tick" x="' + r1(cx - 6) + '" y="' + r1(yy + 4) + '" text-anchor="end">' + esc(fmt(yv)) + '</text>');
+    }
+    // x ticks (5)
+    for (var j = 0; j < 5; j++) {
+      var xv = xmin + (xmax - xmin) * j / 4, xx = px(xv);
+      out.push('<line class="tick-mark" x1="' + xx + '" y1="' + r1(cy + ph) + '" x2="' + xx + '" y2="' + r1(cy + ph + 4) + '"/>');
+      out.push('<text class="tick" x="' + xx + '" y="' + r1(cy + ph + 16) + '" text-anchor="middle">' + esc(fmt(xv)) + '</text>');
+    }
+    if (ymin < 0 && ymax > 0) {
+      out.push('<line class="zero" x1="' + r1(cx) + '" y1="' + py(0) + '" x2="' + r1(cx + pw) + '" y2="' + py(0) + '"/>');
+    }
+    out.push('<line class="axis" x1="' + r1(cx) + '" y1="' + r1(cy) + '" x2="' + r1(cx) + '" y2="' + r1(cy + ph) + '"/>');
+    out.push('<line class="axis" x1="' + r1(cx) + '" y1="' + r1(cy + ph) + '" x2="' + r1(cx + pw) + '" y2="' + r1(cy + ph) + '"/>');
+
+    series.forEach(function (s) {
+      var d = '', pen = false;
+      s.pts.forEach(function (p) {
+        if (!p) { pen = false; return; }
+        d += (pen ? ' L ' : (d ? ' M ' : 'M ')) + px(p.x) + ' ' + py(p.y);
+        pen = true;
+      });
+      if (d) out.push('<path class="series series--' + esc(s.role) + '" d="' + d + '" fill="none"/>');
+    });
+
+    if (opts.xLabel) out.push('<text class="axis-label" x="' + r1(L + (width - L - R) / 2) + '" y="' + (height - 6) + '" text-anchor="middle">' + esc(opts.xLabel) + '</text>');
+    if (opts.yLabel) {
+      var ly = r1(T + (height - T - B) / 2);
+      out.push('<text class="axis-label" transform="translate(12 ' + ly + ') rotate(-90)" text-anchor="middle">' + esc(opts.yLabel) + '</text>');
+    }
+
+    // legend
+    var lx = L;
+    series.forEach(function (s) {
+      out.push('<rect class="swatch swatch--' + esc(s.role) + '" x="' + lx + '" y="10" width="14" height="4"/>');
+      out.push('<text class="legend" x="' + (lx + 20) + '" y="16">' + esc(s.label) + '</text>');
+      lx += 20 + String(s.label).length * 7 + 16;
+    });
+
+    out.push('</svg>');
+    return out.join('');
+  }
+
+  return { computeStats: computeStats, renderLineChart: renderLineChart };
+});
