@@ -27,21 +27,24 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="page">
-  <header class="site-header">
+<header class="site-header">
+  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+  <div class="wrap header-in">
     <a class="brand mono" href="#top">D. Shah · Autonomous Systems</a>
     <nav class="site-nav mono" aria-label="Sections">
-      <a href="#stack">§1 Stack</a>
-      <a href="#cases-section">§2 Case studies</a>
-      <a href="#track">§3 Track record</a>
-      <a href="#contact">§4 Contact</a>
+      <a href="#stack">§1 <span class="nl">Stack</span></a>
+      <a href="#cases-section">§2 <span class="nl">Case studies</span></a>
+      <a href="#track">§3 <span class="nl">Track record</span></a>
+      <a href="#contact">§4 <span class="nl">Contact</span></a>
       <a href="assets/Devam-Shah-Resume.pdf">résumé ↧</a>
       <button id="theme-toggle" class="theme-toggle mono" type="button" aria-pressed="false" aria-label="Toggle dark theme">theme</button>
     </nav>
-  </header>
+  </div>
+</header>
 
-  <main id="top">
-    <section class="hero" aria-labelledby="headline">
+<main id="top">
+  <section class="hero" aria-labelledby="headline">
+    <div class="wrap hero-grid">
       <div class="hero-copy">
         <div class="lbl mono">Abstract</div>
         <h1 id="headline">Control and estimation, validated beyond simulation.</h1>
@@ -56,31 +59,55 @@
           Bengaluru, India
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="stack" aria-label="§1 Stack">
-      <h2 class="sec-label mono">§1 Stack</h2>
+  <section id="stack" class="sec sec--paper" aria-label="§1 Stack">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker mono" aria-hidden="true">§1</p>
+        <h2 class="sec-title">Stack</h2>
+        <p class="sec-intro">Where my work sits in an autonomy pipeline, from raw sensors to a moving car.</p>
+      </div>
       <figure id="stack-map" class="fig">
         <noscript><p class="mono">Stack: Sense, Estimate, Plan, Control, Vehicle.</p></noscript>
         <figcaption><b>Fig. 0</b> Where my work sits in an autonomy stack. Blue rule = strongest layers. Dark cell = validated on a real vehicle. Select a layer to jump to its case studies.</figcaption>
       </figure>
-    </section>
+    </div>
+  </section>
 
-    <section id="cases-section" aria-label="§2 Case studies">
-      <h2 class="sec-label mono">§2 Case studies</h2>
+  <section id="cases-section" class="sec sec--band" aria-label="§2 Case studies">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker mono" aria-hidden="true">§2</p>
+        <h2 class="sec-title">Case studies</h2>
+        <p class="sec-intro">Each one: the problem, the key idea, a measured result and how far it has been validated.</p>
+      </div>
       <div id="cases"></div>
-      <h3 class="sub-label mono">Filed</h3>
+      <h3 class="sub-title">Filed</h3>
       <div id="patents" class="patents"></div>
-    </section>
+    </div>
+  </section>
 
-    <section id="track" aria-label="§3 Track record">
-      <h2 class="sec-label mono">§3 Track record</h2>
+  <section id="track" class="sec sec--paper" aria-label="§3 Track record">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker mono" aria-hidden="true">§3</p>
+        <h2 class="sec-title">Track record</h2>
+        <p class="sec-intro">Industry, research and competition robotics.</p>
+      </div>
       <div id="timeline"></div>
       <div id="plate"></div>
-    </section>
+    </div>
+  </section>
 
-    <section id="contact" aria-label="§4 Contact">
-      <h2 class="sec-label mono">§4 Contact</h2>
+  <section id="contact" class="sec sec--band" aria-label="§4 Contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="sec-kicker mono" aria-hidden="true">§4</p>
+        <h2 class="sec-title">Contact</h2>
+        <p class="sec-intro">Hiring for control, estimation or autonomy? Let's talk.</p>
+      </div>
       <div class="contact">
         <p class="contact-email"><span id="email-text" class="mono">devamwork01@gmail.com</span>
           <button id="copy-email" class="copy-btn mono" type="button">copy</button></p>
@@ -90,20 +117,21 @@
           <a href="assets/Devam-Shah-Resume.pdf">Résumé (PDF)</a>
         </p>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+</main>
 
-  <noscript>
-    <p class="noscript mono">This page renders its case studies with JavaScript. Without it, see the <a href="assets/Devam-Shah-Resume.pdf">résumé (Devam-Shah-Resume.pdf)</a> or write to devamwork01@gmail.com.</p>
-  </noscript>
+<noscript>
+  <div class="wrap"><p class="noscript mono">This page renders its case studies with JavaScript. Without it, see the <a href="assets/Devam-Shah-Resume.pdf">résumé (Devam-Shah-Resume.pdf)</a> or write to devamwork01@gmail.com.</p></div>
+</noscript>
 
-  <footer class="site-footer mono">© Devam Shah</footer>
-</div>
+<footer class="site-footer mono"><div class="wrap footer-in"><span>© Devam Shah</span><a href="#top">↑ top</a></div></footer>
 <script defer src="js/csv.js"></script>
 <script defer src="js/charts.js"></script>
 <script defer src="js/data.js"></script>
 <script defer src="js/diagrams.js"></script>
 <script defer src="js/render.js"></script>
+<script defer src="js/interact.js"></script>
 <script defer src="js/main.js"></script>
 </body>
 </html>

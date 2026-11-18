@@ -14,3 +14,14 @@ test('resolveTheme', () => {
   assert.strictEqual(resolveTheme(undefined, false), 'light');
 });
 test('resolveTheme ignores invalid stored value', () => assert.strictEqual(resolveTheme('purple', false), 'light'));
+
+test('section h2 titles, anchors, script order', () => {
+  for (const t of ['Stack', 'Case studies', 'Track record', 'Contact']) {
+    assert.ok(new RegExp('<h2[^>]*>\s*' + t + '\s*</h2>').test(html), t);
+  }
+  for (const id of ['stack', 'cases-section', 'track', 'contact']) {
+    assert.ok(html.includes('href="#' + id + '"'), 'nav ' + id);
+    assert.ok(html.includes('id="' + id + '"'), 'target ' + id);
+  }
+  assert.ok(html.indexOf('js/interact.js') > 0 && html.indexOf('js/interact.js') < html.indexOf('js/main.js'));
+});

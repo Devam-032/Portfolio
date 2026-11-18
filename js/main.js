@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function (Site) {
   var S = Site;
   if (typeof module === 'object' && module.exports && typeof require === 'function') {
-    S = Object.assign({}, require('./csv.js'), require('./charts.js'), require('./data.js'), require('./diagrams.js'), require('./render.js'));
+    S = Object.assign({}, require('./csv.js'), require('./charts.js'), require('./data.js'), require('./diagrams.js'), require('./render.js'), require('./interact.js'));
   }
   var esc = S.escapeHTML;
 
@@ -72,6 +72,8 @@
     if ($('timeline')) $('timeline').innerHTML = S.renderTimeline(S.TIMELINE);
     if ($('plate')) $('plate').innerHTML = S.renderPlate(S.PLATE);
 
+    if (S.init) S.init();
+
     function setupVideo(v) {
       if (reduce || typeof IntersectionObserver === 'undefined') { v.setAttribute('controls', ''); return; }
       new IntersectionObserver(function (entries) {
@@ -97,6 +99,7 @@
         fig.innerHTML = html;
         var v = fig.querySelector('video');
         if (v) setupVideo(v);
+        if (S.attachChart) S.attachChart(fig.querySelector('svg.chart'));
       });
     });
     Promise.all(loads).then(goHash, goHash);

@@ -3,7 +3,8 @@
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.Site = Object.assign(root.Site || {}, api);
 })(typeof self !== 'undefined' ? self : this, function (Site) {
-  var W = 640, H = 200;
+  // Narrow viewBox so text set at 14 user units renders at about 14 px in the ~500 px figure column.
+  var W = 480, H = 160;
   // Each diagram gets a unique marker id so several inline SVGs on one page do not collide.
   var uid = 0;
   function open(label, id) {
@@ -12,7 +13,7 @@
   }
   function box(x, y, w, h, text) {
     return '<rect class="dg-box" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>' +
-      '<text class="dg-text" x="' + (x + w / 2) + '" y="' + (y + h / 2 + 4) + '" text-anchor="middle">' + text + '</text>';
+      '<text class="dg-text" x="' + (x + w / 2) + '" y="' + (y + h / 2 + 5) + '" text-anchor="middle">' + text + '</text>';
   }
   function arrow(id, x1, y1, x2, y2) {
     return '<path class="dg-arrow" d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" marker-end="url(#' + id + ')"/>';
@@ -23,31 +24,31 @@
   function controlLoopSVG() {
     var id = nid();
     var s = open('Illustrative control loop: reference, controller, vehicle, sensors', id);
-    s += box(20, 70, 110, 44, 'Reference') + box(190, 70, 110, 44, 'Controller') +
-      box(360, 70, 110, 44, 'Vehicle') + box(500, 70, 120, 44, 'Sensors');
-    s += arrow(id, 130, 92, 190, 92) + arrow(id, 300, 92, 360, 92) + arrow(id, 470, 92, 500, 92);
-    s += '<path class="dg-arrow" d="M560 114 L560 160 L75 160 L75 118" marker-end="url(#' + id + ')"/>';
-    s += '<text class="dg-note" x="300" y="152" text-anchor="middle">feedback</text>';
+    s += box(8, 56, 92, 46, 'Reference') + box(132, 56, 92, 46, 'Controller') +
+      box(256, 56, 92, 46, 'Vehicle') + box(380, 56, 92, 46, 'Sensors');
+    s += arrow(id, 100, 79, 132, 79) + arrow(id, 224, 79, 256, 79) + arrow(id, 348, 79, 380, 79);
+    s += '<path class="dg-arrow" d="M426 102 L426 138 L54 138 L54 106" marker-end="url(#' + id + ')"/>';
+    s += '<text class="dg-note" x="240" y="130" text-anchor="middle">feedback</text>';
     return s + '</svg>';
   }
 
   function fusionSVG() {
     var id = nid();
     var s = open('Illustrative fusion: WSS and IMU, predict, update, pose', id);
-    s += box(20, 40, 100, 40, 'WSS') + box(20, 110, 100, 40, 'IMU') +
-      box(190, 75, 110, 44, 'Predict') + box(360, 75, 110, 44, 'Update') + box(520, 75, 100, 44, 'Pose');
-    s += arrow(id, 120, 60, 190, 90) + arrow(id, 120, 130, 190, 106) + arrow(id, 300, 97, 360, 97) + arrow(id, 470, 97, 520, 97);
+    s += box(8, 26, 80, 42, 'WSS') + box(8, 112, 80, 42, 'IMU') +
+      box(130, 68, 96, 44, 'Predict') + box(262, 68, 92, 44, 'Update') + box(392, 68, 80, 44, 'Pose');
+    s += arrow(id, 88, 47, 130, 82) + arrow(id, 88, 133, 130, 98) + arrow(id, 226, 90, 262, 90) + arrow(id, 354, 90, 392, 90);
     return s + '</svg>';
   }
 
   function agentsSVG() {
     var id = nid();
     var s = open('Illustrative layout of five agents', id);
-    var x = 12;
+    var x = 4;
     for (var i = 1; i <= 5; i++) {
-      s += box(x, 70, 98, 44, 'Agent ' + i);
-      if (i < 5) s += arrow(id, x + 98, 92, x + 126, 92);
-      x += 126;
+      s += box(x, 60, 72, 46, 'Agent ' + i);
+      if (i < 5) s += arrow(id, x + 72, 83, x + 100, 83);
+      x += 100;
     }
     return s + '</svg>';
   }

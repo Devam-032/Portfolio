@@ -24,7 +24,7 @@
   }
 
   function renderLineChart(opts) {
-    var width = opts.width || 640, height = opts.height || 300;
+    var width = opts.width || 480, height = opts.height || 290;
     var series = (opts.series || []).map(function (s) {
       var xs = s.x || opts.x || [];
       var pts = [];
@@ -48,7 +48,7 @@
     var ypad = (ymax - ymin) * 0.05;
     ymin -= ypad; ymax += ypad;
 
-    var L = 56, R = 16, T = 34, B = 44;
+    var L = 74, R = 14, T = 40, B = 52;
     var pw = width - L - R, ph = height - T - B;
     var cx = L, cy = T, sx = pw / (xmax - xmin), sy = ph / (ymax - ymin);
     if (opts.equalAspect) {
@@ -62,7 +62,8 @@
 
     var out = [];
     out.push('<svg xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 ' + width + ' ' + height +
-      '" width="' + width + '" height="' + height + '" role="img" aria-label="' + esc(opts.title || '') + '">');
+      '" width="' + width + '" height="' + height + '" role="img" aria-label="' + esc(opts.title || '') + '"' +
+      ' data-x="' + [xmin, cx, sx].join(',') + '" data-y="' + [ymin, cy, ph, sy].join(',') + '">');
     if (opts.title) out.push('<title>' + esc(opts.title) + '</title>');
 
     // y ticks (5) with grid lines
@@ -75,7 +76,7 @@
     for (var j = 0; j < 5; j++) {
       var xv = xmin + (xmax - xmin) * j / 4, xx = px(xv);
       out.push('<line class="tick-mark" x1="' + xx + '" y1="' + r1(cy + ph) + '" x2="' + xx + '" y2="' + r1(cy + ph + 4) + '"/>');
-      out.push('<text class="tick" x="' + xx + '" y="' + r1(cy + ph + 16) + '" text-anchor="middle">' + esc(fmt(xv)) + '</text>');
+      out.push('<text class="tick" x="' + xx + '" y="' + r1(cy + ph + 19) + '" text-anchor="middle">' + esc(fmt(xv)) + '</text>');
     }
     if (ymin < 0 && ymax > 0) {
       out.push('<line class="zero" x1="' + r1(cx) + '" y1="' + py(0) + '" x2="' + r1(cx + pw) + '" y2="' + py(0) + '"/>');
@@ -90,7 +91,9 @@
         d += (pen ? ' L ' : (d ? ' M ' : 'M ')) + px(p.x) + ' ' + py(p.y);
         pen = true;
       });
-      if (d) out.push('<path class="series series--' + esc(s.role) + '" d="' + d + '" fill="none"/>');
+      // data-pts carries the raw values so js/interact.js can drive the crosshair readout.
+      var raw = s.pts.filter(Boolean).map(function (p) { return p.x + ',' + p.y; }).join(';');
+      if (d) out.push('<path class="series series--' + esc(s.role) + '" data-label="' + esc(s.label) + '" data-pts="' + raw + '" d="' + d + '" fill="none"/>');
     });
 
     if (opts.xLabel) out.push('<text class="axis-label" x="' + r1(L + (width - L - R) / 2) + '" y="' + (height - 6) + '" text-anchor="middle">' + esc(opts.xLabel) + '</text>');
@@ -102,9 +105,9 @@
     // legend
     var lx = L;
     series.forEach(function (s) {
-      out.push('<rect class="swatch swatch--' + esc(s.role) + '" x="' + lx + '" y="10" width="14" height="4"/>');
-      out.push('<text class="legend" x="' + (lx + 20) + '" y="16">' + esc(s.label) + '</text>');
-      lx += 20 + String(s.label).length * 7 + 16;
+      out.push('<rect class="swatch swatch--' + esc(s.role) + '" x="' + lx + '" y="12" width="14" height="4"/>');
+      out.push('<text class="legend" x="' + (lx + 20) + '" y="18">' + esc(s.label) + '</text>');
+      lx += 20 + String(s.label).length * 8.4 + 18;
     });
 
     out.push('</svg>');
