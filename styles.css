@@ -211,6 +211,8 @@ html.js-reveal .case:not(.is-in) .ev-cell.on{background:transparent;color:var(--
   /* keep only the section numerals on narrow screens (visually hidden, still read by screen readers) */
   .nl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+.dg-hint{display:none}
+@media (max-width:559px){.dg-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.dg-scroll svg.diagram{min-width:500px}.dg-hint{display:block;margin:4px 0 0;font-family:var(--mono);font-size:11px;color:var(--muted)}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   button.layer:hover,button.layer:focus-visible{transform:none}
