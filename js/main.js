@@ -81,15 +81,25 @@
       }, { threshold: 0.25 }).observe(v);
     }
 
-    S.CASES.forEach(function (c) {
+    function goHash() {
+      var h = location.hash;
+      if (!h || h.length < 2) return;
+      var el = null;
+      try { el = document.getElementById(decodeURIComponent(h.slice(1))); } catch (e) { return; }
+      if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    }
+    goHash();
+
+    var loads = S.CASES.map(function (c) {
       var fig = document.querySelector('[data-figure="' + c.id + '"]');
-      if (!fig) return;
-      loadFigure(c).then(function (html) {
+      if (!fig) return Promise.resolve();
+      return loadFigure(c).then(function (html) {
         fig.innerHTML = html;
         var v = fig.querySelector('video');
         if (v) setupVideo(v);
       });
     });
+    Promise.all(loads).then(goHash, goHash);
 
     document.addEventListener('click', function (ev) {
       var b = ev.target.closest && ev.target.closest('button.layer');

@@ -27,11 +27,11 @@
       out.push('<span class="layer-num">' + esc(l.num) + '</span>');
       out.push('<span class="layer-name">' + esc(l.name) + '</span>');
       out.push('<span class="layer-title">' + esc(l.title) + '</span>');
-      out.push('<ul class="layer-items">');
+      out.push('<span class="layer-items">');
       (l.items || []).forEach(function (it) {
-        out.push('<li>' + esc(it.text) + (it.patent ? ' <span class="pat">patent</span>' : '') + '</li>');
+        out.push('<span class="layer-item">' + esc(it.text) + (it.patent ? ' <span class="pat">patent</span>' : '') + '</span>');
       });
-      out.push('</ul></button>');
+      out.push('</span></button>');
     });
     out.push('</div>');
     return out.join('');

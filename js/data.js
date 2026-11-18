@@ -140,7 +140,7 @@
       'Member of the offshore vehicle testing team: defined test protocols, designed scenarios, gave parameter tuning guidance.',
       'Built an agentic AI validation pipeline for automotive safety requirements.'
     ] },
-    { when: 'Jan – Aug 2025', role: 'Software Engineering Intern, Autonomous Systems', org: 'KPIT', place: '', points: [
+    { when: 'Jan – Aug 2025', role: 'Software Engineering Intern, Autonomous Systems', org: 'KPIT', place: 'Bengaluru', points: [
       'Independently developed an EKF inertial sensor fusion algorithm over twin 6-DOF IMUs, from formulation to MATLAB testing and presentations. Patent filing under process.',
       'Contributed to Integrated Vehicle Motion Control through edge-case analysis and bug resolution across the control pipeline. Second patent filing under process.',
       'Exposure to 7-DOF vehicle dynamics modeling and MIL/SIL validation.'

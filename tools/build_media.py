@@ -88,7 +88,7 @@ def main():
     with tempfile.TemporaryDirectory() as t:
         frame = os.path.join(t, 'irc.png')
         ff('-ss', str(a.irc_time), '-i', a.irc_video, '-frames:v', '1', frame)
-        fit(Image.open(frame), 1600).save(A('irc-frame.jpg'), quality=82, optimize=True)
+        fit(Image.open(frame), 1400).save(A('irc-frame.jpg'), quality=78, optimize=True, progressive=True)
 
         if os.path.exists(A('scan-to-plan.gif')):
             encode(A('scan-to-plan.gif'), A('scan-to-plan.mp4'))

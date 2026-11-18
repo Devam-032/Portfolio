@@ -28,7 +28,7 @@
     s += arrow(id, 130, 92, 190, 92) + arrow(id, 300, 92, 360, 92) + arrow(id, 470, 92, 500, 92);
     s += '<path class="dg-arrow" d="M560 114 L560 160 L75 160 L75 118" marker-end="url(#' + id + ')"/>';
     s += '<text class="dg-note" x="300" y="152" text-anchor="middle">feedback</text>';
-    return s + note('Illustrative') + '</svg>';
+    return s + '</svg>';
   }
 
   function fusionSVG() {
@@ -37,7 +37,7 @@
     s += box(20, 40, 100, 40, 'WSS') + box(20, 110, 100, 40, 'IMU') +
       box(190, 75, 110, 44, 'Predict') + box(360, 75, 110, 44, 'Update') + box(520, 75, 100, 44, 'Pose');
     s += arrow(id, 120, 60, 190, 90) + arrow(id, 120, 130, 190, 106) + arrow(id, 300, 97, 360, 97) + arrow(id, 470, 97, 520, 97);
-    return s + note('Illustrative') + '</svg>';
+    return s + '</svg>';
   }
 
   function agentsSVG() {
@@ -49,7 +49,7 @@
       if (i < 5) s += arrow(id, x + 98, 92, x + 126, 92);
       x += 126;
     }
-    return s + note('Illustrative') + '</svg>';
+    return s + '</svg>';
   }
 
   return { controlLoopSVG: controlLoopSVG, fusionSVG: fusionSVG, agentsSVG: agentsSVG };
