@@ -56,7 +56,7 @@ fieldset span { display: block; border: 1.5px solid var(--grey); border-radius: 
 figcaption { margin-top: .6rem; }
 
 .photos { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; } .photos img { display: block; width: 100%; height: clamp(240px, 34vw, 430px); object-fit: cover; border-radius: 10px; } .photos b { display: block; font-size: 1.5rem; font-weight: 800; color: var(--ink); line-height: 1.3; }
-.photos + .fine { margin-top: 1.4rem; }
+.clips + .fine { margin-top: 1.4rem; }
 .jobs { margin-top: 4.5rem; } .jobs li { display: grid; grid-template-columns: 11rem 1fr; gap: 1.5rem; padding: 1.7rem 0; border-top: 1px solid var(--rule); } .jobs h3 { font-size: 1.45rem; margin-bottom: .5rem; } .jobs .when { color: var(--soft); }
 
 .contact { min-height: max(700px, 100svh); padding: 8rem 560px 6rem 0; display: flex; align-items: center; } .contact h2 { font-size: clamp(2.4rem, 4.4vw, 4rem); font-weight: 900; letter-spacing: -.03em; }
@@ -83,3 +83,4 @@ figcaption { margin-top: .6rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print { #road, .toy, .top nav { display: none; } .paint { color: #000 !important; } }
 .film.soft { max-width: 600px; }
+.clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.5rem; margin-top: 1.6rem; } .clips .film { margin: 0; }

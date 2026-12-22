@@ -81,7 +81,7 @@
       <p class="big"><span>5 times smaller</span><small>typical error with LQR: 0.012 m, against 0.062 m with Stanley (RMS)</small></p>
       <p>The same road and start in CARLA at 8 m/s, driven once with a Stanley controller and once with LQR. The largest error fell from 0.161 m to 0.044 m. The first 10 m are left out of these figures.</p>
       <p>Stanley reacts to two things: how far off the car is and which way it points. My LQR controller also has a model of the car. It tracks sideways speed and turn rate as well, works out new gains when the speed changes, and adds some steering for the bend itself.</p>
-      <figure class="film soft"><div><video muted loop playsinline preload="none" poster="assets/carla-turn.jpg" src="assets/carla-turn.mp4" aria-label="A car in the CARLA simulator steering itself through a right turn"></video></div><figcaption>The ROS 2 setup steering through a junction in CARLA, in an earlier run at walking pace, sped up. The chart below is from the 8 m/s runs.</figcaption></figure>
+      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/carla-both.jpg" src="assets/carla-both.mp4" aria-label="Two cars in the CARLA simulator on the same road. In the bends the Stanley car drifts up to 16 centimetres off its line, the LQR car up to 4."></video></div><figcaption>Both controllers on the same road at 8 m/s, shown together. In the first bend Stanley is 16 cm off its line and LQR 4 cm.</figcaption></figure>
       <figure class="chart" id="chart-tracking"><div></div><figcaption>Distance from the centre of the path along the road. Both rise in the bends.</figcaption></figure>
       <p><a href="https://github.com/Devam-032/carla-control-ws">Code on GitHub</a></p>
     </article>
@@ -89,13 +89,14 @@
       <h3>Finding the way with bad odometry</h3>
       <p class="big"><span>0.30 m to 0.043 m</span><small>mean position error over a 22 m loop</small></p>
       <p>A simulated TurtleBot3 with noisy wheel odometry. An extended Kalman filter spots known cylinders with the LiDAR and pulls the estimate back. The largest error fell from 0.70 m to 0.10 m over 265 updates. The same repository has an EKF-SLAM version, which maps the landmarks while it works out where it is.</p>
+      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/ekf-loop.jpg" src="assets/ekf-loop.mp4" aria-label="A robot drives a loop among landmarks. The filtered path stays with the robot while wheel odometry drifts away."></video></div><figcaption>The loop in RViz, five times faster. The red path (filter) stays with the robot, the green one (wheels alone) drifts away.</figcaption></figure>
       <figure class="chart" id="chart-loop"><div></div><figcaption>The loop seen from above, in metres.</figcaption></figure>
       <p><a href="https://github.com/Devam-032/ekf_localization_ros2">Code on GitHub</a></p>
     </article>
     <article class="case" id="planning">
       <h3>From laser scan to driven path</h3>
       <p>A complete navigation pipeline in C++ and ROS 2, written without Nav2. It turns laser scans into a map, plans with BFS, Dijkstra or A* on a 500 × 500 grid, smooths the route and tracks it, slowing down for bends. Pick a new goal and it plans again straight away.</p>
-      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/scan-map.jpg" src="assets/scan-map.mp4" aria-label="A robot mapping a room and planning a route"></video></div><figcaption>The map grows as the robot scans. The thin green line is the planned route.</figcaption></figure>
+      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/replan.jpg" src="assets/replan.mp4" aria-label="A robot maps a room and drives to a goal. The goal moves and it plans a new route."></video></div><figcaption>The robot maps the room as it drives. When the goal (red circle) moves, it plans a new route (green) and follows it.</figcaption></figure>
       <p><a href="https://github.com/Devam-032/scan-to-plan-ros2">Code on GitHub</a></p>
     </article>
     <article class="case" id="learning">
@@ -112,6 +113,7 @@
         <li><b><a href="https://github.com/Devam-032/ros2_auto">A small car that stays on its track</a></b><span>Camera and PID, ROS 2</span></li>
         <li><b><a href="https://github.com/Devam-032/ros2_humble_odometry_and_control">Odometry and control for a two-wheeled robot</a></b><span>Python and C++, ROS 2</span></li>
       </ul>
+      <figure class="film soft"><div><video muted loop playsinline preload="none" poster="assets/track-car.jpg" src="assets/track-car.mp4" aria-label="A small simulated car follows a winding track between two black lines"></video></div><figcaption>The track-following car in simulation, steering by its camera.</figcaption></figure>
     </article>
   </section>
 
@@ -134,7 +136,7 @@
       <ul class="patents">
         <li><b>Inertial state estimation with two IMUs</b><span>Sent for filing, not yet published</span></li>
         <li><b>Integrated vehicle motion control</b> (contribution)<span>Sent for filing, not yet published</span></li>
-        <li><b>Automatic controller tuning with reinforcement learning</b><span>Patent pending</span></li>
+        <li><b>Automatic controller tuning with reinforcement learning</b><span>In progress</span></li>
       </ul>
     </article>
   </section>
@@ -144,6 +146,10 @@
     <div class="photos">
       <figure><img src="assets/gujcost-rover.jpg" width="1600" height="1067" loading="lazy" alt="Six-wheeled white rover on rough ground"><figcaption><b>1st in India</b>GUJCOST Robofest 3.0, with a ₹10 lakh prize and the award for best autonomous rover. I wrote the navigation that steers to a goal around obstacles. <a href="https://github.com/Devam-032/reactive-navigation_Gujcost-2k23">Code</a></figcaption></figure>
       <figure><img src="assets/agastya-rover.jpg" width="739" height="738" loading="lazy" alt="Agastya, a four-wheeled rover with a robot arm"><figcaption><b>12th worldwide</b>Agastya, International Rover Challenge. I led its autonomy: following arrow signs by camera, avoiding obstacles, and holding a heading without wheel encoders. <a href="https://github.com/Devam-032/vihan_rover">Code</a></figcaption></figure>
+    </div>
+    <div class="clips">
+      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/gujcost-drive.jpg" src="assets/gujcost-drive.mp4" aria-label="The six-wheeled GUJCOST rover steers between boards on a lawn"></video></div><figcaption>The GUJCOST rover driving between boards.</figcaption></figure>
+      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/agastya-drive.jpg" src="assets/agastya-drive.mp4" aria-label="The Agastya rover drives across a sports ground towards a red marker"></video></div><figcaption>Agastya crossing the test ground towards the red marker.</figcaption></figure>
     </div>
     <p class="fine">Also 5th in the final of ISRO's Mission Chandra, with an autonomous rover that maps by LiDAR.</p>
     <ol class="jobs">

@@ -2,7 +2,7 @@
 
 Live: https://devam-032.github.io/Portfolio/
 
-The page is a road. A car drives along it as you scroll, steering with real car geometry, and reverses into a parking bay next to the contact details. "Night" turns the headlights on. If your device asks for less motion, the car moves only with your scrolling and the video waits for you to press play.
+The page is a road. A car drives along it as you scroll, steering with real car geometry, and reverses into a parking bay next to the contact details. "Night" turns the headlights on. If your device asks for less motion, the car moves only with your scrolling and the videos wait for you to press play.
 
 ## Files
 
