@@ -3,129 +3,165 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Devam Shah, Autonomous Systems</title>
-<meta name="description" content="Devam Shah: control and estimation for autonomous vehicles, validated on a real car. L2 parking lateral control, wheel-speed and IMU pose estimation, three patent filings.">
+<title>Devam Shah, control and estimation for autonomous vehicles</title>
+<meta name="description" content="Devam Shah builds control and state estimation for autonomous vehicles and tests it on real cars. Level 2 parking control, sensor fusion, three patents in progress.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Devam Shah, Autonomous Systems">
-<meta property="og:description" content="Control and estimation, validated beyond simulation.">
-<meta property="og:image" content="assets/og.png">
+<meta property="og:url" content="https://devam-032.github.io/Portfolio/">
+<meta property="og:title" content="Devam Shah, control and estimation for autonomous vehicles">
+<meta property="og:description" content="I keep cars on their line. Parking control and sensor fusion, tested on real vehicles.">
+<meta property="og:image" content="https://devam-032.github.io/Portfolio/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400..900&display=swap">
 <script>
-(function () {
-  try {
-    var q = new URLSearchParams(location.search).get('theme');
-    var t = (q === 'light' || q === 'dark') ? q : null;
-    if (!t) { try { var s = localStorage.getItem('theme'); if (s === 'light' || s === 'dark') t = s; } catch (e) {} }
-    if (!t) t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', t);
-    if (!/[?&]static=1/.test(location.search) && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('hero-anim');
-  } catch (e) {}
-})();
+(function () { var t; try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t; })();
 </script>
 <link rel="stylesheet" href="styles.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body>
-<header class="site-header">
-  <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
-  <div class="wrap header-in">
-    <a class="brand" href="#top">Devam Shah</a>
-    <nav class="site-nav" aria-label="Sections">
-      <a href="#stack">Stack</a>
-      <a href="#cases-section">Selected work</a>
-      <a href="#track">Track record</a>
-      <a href="#contact">Contact</a>
-      <a href="assets/Devam-Shah-Resume.pdf">Résumé</a>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark theme">Theme</button>
-    </nav>
-  </div>
+<a class="skip" href="#work">Skip to the work</a>
+<svg id="road" aria-hidden="true"></svg>
+<svg id="cars" aria-hidden="true"></svg>
+
+<header class="top">
+  <a class="name" href="#top">Devam Shah</a>
+  <nav aria-label="Sections">
+    <a href="#work">Work</a><a href="#career">Career</a><a href="#contact">Contact</a>
+    <a href="assets/Devam-Shah-Resume.pdf">Résumé</a>
+    <button id="theme" type="button">Night</button>
+  </nav>
 </header>
 
 <main id="top">
-  <section class="hero" aria-labelledby="headline">
-    <div class="wrap">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 id="headline">Control and estimation, validated beyond simulation.</h1>
-          <p class="abstract">I design the layer between sensors and steering, then prove it on a real vehicle: L2 parking lateral control, wheel-speed and IMU pose estimation deployed on the car, and patent filings along the way.</p>
-          <ul class="facts mono">
-            <li>Lateral error 40–50 cm → mm-level, on the vehicle</li>
-            <li>3 patent filings</li>
-          </ul>
+  <section class="hero">
+    <div class="hero-words">
+      <h1>I keep cars on their line.</h1>
+      <p class="lead">I'm Devam Shah. I build the control and estimation software between a car's sensors and its steering, and I test it on real vehicles.</p>
+      <p class="who"><img src="assets/headshot.jpg" alt="Devam Shah" width="64" height="64"><span>Senior Software Engineer, Autonomous Systems<br>KPIT, Bengaluru</span></p>
+      <p class="acts"><a class="button" href="#work">See the work</a><a href="#contact">Get in touch</a></p>
+    </div>
+  </section>
+
+  <section class="stretch" data-lane="left" id="work">
+    <h2 class="paint">Tested on real cars</h2>
+    <article class="case" id="parking">
+      <h3>Parking that lands within millimetres</h3>
+      <p class="big"><span><s>40–50 cm</s> to millimetre level</span><small>sideways error, measured on the vehicle</small></p>
+      <p>I took over the steering controller of a Level 2 automated parking function. It only looked at how far the car was off its path, and that loop was broken. I repaired it, then added the missing half: which way the car is pointing, compared with the path between two points ahead of it. One controller now drives both errors to zero.</p>
+      <figure class="toy" id="toy">
+        <div class="toy-view"><svg viewBox="0 0 900 300" role="img" aria-label="A car seen from above, following a line. Drag it off the line to see how it steers back."></svg><p class="toy-read" aria-live="off"><b>0 cm</b> off the line</p></div>
+        <div class="toy-bar">
+          <fieldset><legend>The controller sees</legend>
+            <label><input type="radio" name="mode" value="offset"><span>position only</span></label>
+            <label><input type="radio" name="mode" value="both" checked><span>position and heading</span></label>
+          </fieldset>
+          <button type="button" class="button" id="push">Push the car off its line</button>
         </div>
-        <div class="author">
-          <img src="assets/headshot.jpg" alt="Portrait of Devam Shah" width="96" height="96" class="headshot">
-          <div class="author-meta">
-            <b>Devam Shah</b><br>
-            Senior Software Engineer, KPIT<br>
-            Bengaluru, India
-          </div>
-        </div>
-      </div>
-      <figure id="stack" class="fig hero-fig">
-        <div id="stack-map">
-          <noscript><p class="mono">Stack: Sense, Estimate, Plan, Control, Vehicle.</p></noscript>
-        </div>
-        <figcaption><b>Fig. 0</b> Where my work sits in an autonomy stack. Blue rule = strongest layers. Dark cell = validated on a real vehicle. Select a layer to jump to its work below.</figcaption>
+        <figcaption>Or drag the car yourself. This is a textbook model that runs in your browser. It shows the idea, not KPIT's controller or its data.</figcaption>
       </figure>
-    </div>
+    </article>
+    <article class="case" id="pose">
+      <h3>Knowing where the car is, from its own sensors</h3>
+      <p>Real-time position from sensors that are already on board. The motion sensor predicts each step from turn rate and acceleration. The wheel-speed sensors then correct it with measured speed and turn rate. It is deployed on the vehicle as a feature of its own, at millimetre-level accuracy.</p>
+      <ol class="flow">
+        <li><b>Motion sensor</b>turn rate, acceleration</li><li><b>Predict</b>where the car should be</li><li><b>Correct</b>with the wheel speeds</li><li><b>Pose</b>position, heading, speed</li>
+      </ol>
+    </article>
   </section>
 
-  <section id="cases-section" class="sec sec--band" aria-label="Selected work">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="sec-title"><span class="sec-num mono">2</span>Selected work</h2>
-        <p class="sec-intro">What I built, the key idea, the measured result, and how far each one has been validated.</p>
-      </div>
-      <div id="cases"></div>
-      <h3 class="sub-title">Filed</h3>
-      <div id="patents" class="patents"></div>
-    </div>
+  <section class="stretch" data-lane="right" id="simulation">
+    <h2 class="paint">Measured in simulation</h2>
+    <article class="case" id="tracking">
+      <h3>Two ways to steer, same road</h3>
+      <p class="big"><span>5 times smaller</span><small>typical error with LQR: 0.012 m, against 0.062 m with Stanley (RMS)</small></p>
+      <p>The same road and start in CARLA at 8 m/s, driven once with a Stanley controller and once with LQR. The largest error fell from 0.161 m to 0.044 m. The first 10 m are left out of these figures.</p>
+      <p>Stanley reacts to two things: how far off the car is and which way it points. My LQR controller also has a model of the car. It tracks sideways speed and turn rate as well, works out new gains when the speed changes, and adds some steering for the bend itself.</p>
+      <figure class="film soft"><div><video muted loop playsinline preload="none" poster="assets/carla-turn.jpg" src="assets/carla-turn.mp4" aria-label="A car in the CARLA simulator steering itself through a right turn"></video></div><figcaption>The ROS 2 setup steering through a junction in CARLA, in an earlier run at walking pace, sped up. The chart below is from the 8 m/s runs.</figcaption></figure>
+      <figure class="chart" id="chart-tracking"><div></div><figcaption>Distance from the centre of the path along the road. Both rise in the bends.</figcaption></figure>
+      <p><a href="https://github.com/Devam-032/carla-control-ws">Code on GitHub</a></p>
+    </article>
+    <article class="case" id="localization">
+      <h3>Finding the way with bad odometry</h3>
+      <p class="big"><span>0.30 m to 0.043 m</span><small>mean position error over a 22 m loop</small></p>
+      <p>A simulated TurtleBot3 with noisy wheel odometry. An extended Kalman filter spots known cylinders with the LiDAR and pulls the estimate back. The largest error fell from 0.70 m to 0.10 m over 265 updates. The same repository has an EKF-SLAM version, which maps the landmarks while it works out where it is.</p>
+      <figure class="chart" id="chart-loop"><div></div><figcaption>The loop seen from above, in metres.</figcaption></figure>
+      <p><a href="https://github.com/Devam-032/ekf_localization_ros2">Code on GitHub</a></p>
+    </article>
+    <article class="case" id="planning">
+      <h3>From laser scan to driven path</h3>
+      <p>A complete navigation pipeline in C++ and ROS 2, written without Nav2. It turns laser scans into a map, plans with BFS, Dijkstra or A* on a 500 × 500 grid, smooths the route and tracks it, slowing down for bends. Pick a new goal and it plans again straight away.</p>
+      <figure class="film"><div><video muted loop playsinline preload="none" poster="assets/scan-map.jpg" src="assets/scan-map.mp4" aria-label="A robot mapping a room and planning a route"></video></div><figcaption>The map grows as the robot scans. The thin green line is the planned route.</figcaption></figure>
+      <p><a href="https://github.com/Devam-032/scan-to-plan-ros2">Code on GitHub</a></p>
+    </article>
+    <article class="case" id="learning">
+      <h3>Sixteen failures, then the reason</h3>
+      <p class="big"><span>Solved on run 17</span><small>a perfect 500 average over 100 episodes; 475 counts as solved</small></p>
+      <p>I wrote a deep Q-learning agent in PyTorch to balance a pole on a cart, and logged every experiment. Changing the network updates, memory and exploration never got it over the line. Lowering the learning rate to 0.0001 did, for both versions of the algorithm.</p>
+      <figure class="chart" id="chart-runs"><div></div><figcaption>Best 100-episode average in each run. The two filled dots are the runs with the lower learning rate.</figcaption></figure>
+      <p><a href="https://github.com/Devam-032/RL-Basics">Code and full log on GitHub</a></p>
+    </article>
+    <article class="case" id="earlier">
+      <h3>Earlier projects</h3>
+      <ul class="patents">
+        <li><b><a href="https://github.com/Devam-032/EKF_SLAM-and-Outdoor-Navigation-of-a-differential-drive-robot">EKF-SLAM and outdoor navigation</a></b><span>Final-year project</span></li>
+        <li><b><a href="https://github.com/Devam-032/ros2_auto">A small car that stays on its track</a></b><span>Camera and PID, ROS 2</span></li>
+        <li><b><a href="https://github.com/Devam-032/ros2_humble_odometry_and_control">Odometry and control for a two-wheeled robot</a></b><span>Python and C++, ROS 2</span></li>
+      </ul>
+    </article>
   </section>
 
-  <section id="track" class="sec sec--paper" aria-label="Track record">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="sec-title"><span class="sec-num mono">3</span>Track record</h2>
-        <p class="sec-intro">Industry, research and competition robotics.</p>
-      </div>
-      <div id="timeline"></div>
-      <div id="plate"></div>
-    </div>
+  <section class="stretch" data-lane="left" id="tools">
+    <h2 class="paint">Tools and patents</h2>
+    <article class="case" id="agents">
+      <h3>A safety requirement goes in, a running test suite comes out</h3>
+      <p>Five AI agents work in turn, on local models, with the safety standards (ISO 34502, BS ISO 34503, PAS 1883, SOTIF) indexed for lookup. Tested end to end: the generated tests run in Behave and pass.</p>
+      <ol class="steps">
+        <li><b>Check coverage</b>Is this requirement already tested?</li>
+        <li><b>Analyse safety</b>Write eight scenarios from the standards.</li>
+        <li><b>Write the features</b>In Gherkin, with a compliance check.</li>
+        <li><b>Write the code</b>Step definitions that check and correct themselves.</li>
+        <li><b>Repair</b>Fix steps that are ambiguous or duplicated.</li>
+      </ol>
+      <p class="fine">Built with LangGraph, ChromaDB, bge-m3 embeddings and Ollama.</p>
+    </article>
+    <article class="case" id="patents">
+      <h3>Three patents in progress</h3>
+      <ul class="patents">
+        <li><b>Inertial state estimation with two IMUs</b><span>Sent for filing, not yet published</span></li>
+        <li><b>Integrated vehicle motion control</b> (contribution)<span>Sent for filing, not yet published</span></li>
+        <li><b>Automatic controller tuning with reinforcement learning</b><span>Patent pending</span></li>
+      </ul>
+    </article>
   </section>
 
-  <section id="contact" class="sec sec--band" aria-label="Contact">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2 class="sec-title"><span class="sec-num mono">4</span>Contact</h2>
-        <p class="sec-intro">Hiring for control, estimation or autonomy? Let's talk.</p>
-      </div>
-      <div class="contact">
-        <p class="contact-email"><span id="email-text" class="mono">devamwork01@gmail.com</span>
-          <button id="copy-email" class="copy-btn" type="button">Copy</button></p>
-        <p class="contact-links">
-          <a href="https://www.linkedin.com/in/devam-shah-0a8918227" rel="noopener">LinkedIn</a>
-          <a href="https://github.com/Devam-032" rel="noopener">GitHub</a>
-          <a href="assets/Devam-Shah-Resume.pdf">Résumé (PDF)</a>
-        </p>
-      </div>
+  <section class="stretch" data-lane="right" id="career">
+    <h2 class="paint">Rovers first, then cars</h2>
+    <div class="photos">
+      <figure><img src="assets/gujcost-rover.jpg" width="1600" height="1067" loading="lazy" alt="Six-wheeled white rover on rough ground"><figcaption><b>1st in India</b>GUJCOST Robofest 3.0, with a ₹10 lakh prize and the award for best autonomous rover. I wrote the navigation that steers to a goal around obstacles. <a href="https://github.com/Devam-032/reactive-navigation_Gujcost-2k23">Code</a></figcaption></figure>
+      <figure><img src="assets/agastya-rover.jpg" width="739" height="738" loading="lazy" alt="Agastya, a four-wheeled rover with a robot arm"><figcaption><b>12th worldwide</b>Agastya, International Rover Challenge. I led its autonomy: following arrow signs by camera, avoiding obstacles, and holding a heading without wheel encoders. <a href="https://github.com/Devam-032/vihan_rover">Code</a></figcaption></figure>
+    </div>
+    <p class="fine">Also 5th in the final of ISRO's Mission Chandra, with an autonomous rover that maps by LiDAR.</p>
+    <ol class="jobs">
+      <li><p class="when">Sep 2025 to now</p><div><h3>Senior Software Engineer, KPIT</h3><p>Sole designer and developer of the parking controller, and developer of the wheel-speed and IMU fusion. On the vehicle testing team I define test protocols and scenarios and guide tuning.</p></div></li>
+      <li><p class="when">Jan to Aug 2025</p><div><h3>Software Engineering Intern, KPIT</h3><p>Developed a sensor fusion algorithm for two motion sensors, from the maths to MATLAB tests. Solved edge cases across an integrated motion controller.</p></div></li>
+      <li><p class="when">May to Jul 2024</p><div><h3>Research Intern, IIT Madras</h3><p>Robotics Lab, Prof. Bijo Sebastian. Localization for an indoor robot, taken from simulation to hardware, and a custom circuit board that cut integration errors by 15%.</p></div></li>
+      <li><p class="when">2022 to 2023</p><div><h3>Autonomous Systems Lead, Team Drishti</h3><p>From junior member to lead of the autonomy team in SVNIT Surat's robotics club.</p></div></li>
+      <li><p class="when">May 2025</p><div><h3>B.Tech, Electrical Engineering, SVNIT Surat</h3><p>CGPA 8.32.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="contact" data-lane="right" id="contact">
+    <div class="contact-words">
+      <h2>Hiring for control, estimation or autonomy?</h2>
+      <p class="mail"><a href="mailto:devamwork01@gmail.com">devamwork01@gmail.com</a> <button type="button" id="copy">Copy</button></p>
+      <p class="links"><a href="https://www.linkedin.com/in/devam-shah-0a8918227">LinkedIn</a><a href="https://github.com/Devam-032">GitHub</a><a href="assets/Devam-Shah-Resume.pdf">Résumé (PDF)</a></p>
     </div>
   </section>
 </main>
-
-<noscript>
-  <div class="wrap"><p class="noscript mono">This page renders its work section with JavaScript. Without it, see the <a href="assets/Devam-Shah-Resume.pdf">résumé (Devam-Shah-Resume.pdf)</a> or write to devamwork01@gmail.com.</p></div>
-</noscript>
-
-<footer class="site-footer"><div class="wrap footer-in"><span>© Devam Shah</span><a href="#top">Back to top</a></div></footer>
-<script defer src="js/csv.js"></script>
-<script defer src="js/charts.js"></script>
-<script defer src="js/data.js"></script>
-<script defer src="js/diagrams.js"></script>
-<script defer src="js/render.js"></script>
-<script defer src="js/interact.js"></script>
-<script defer src="js/main.js"></script>
 </body>
 </html>

@@ -1,155 +1,18 @@
-(function (root, factory) {
-  var api = factory(root.Site || {});
-  if (typeof module === 'object' && module.exports) module.exports = api;
-  root.Site = Object.assign(root.Site || {}, api);
-})(typeof self !== 'undefined' ? self : this, function (Site) {
-  function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
-  function esc(s) {
-    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function r1(n) { return Math.round(n * 10) / 10; }
-  function fmt(v) {
-    if (v === 0) return '0';
-    var a = Math.abs(v);
-    var s = a >= 100 ? v.toFixed(0) : a >= 1 ? v.toFixed(1) : a >= 0.01 ? v.toFixed(2) : v.toPrecision(2);
-    return String(Number(s));
-  }
-
-  function decimalsFor(step) {
-    for (var d = 0; d < 10; d++) { if (Math.abs(Math.round(step * Math.pow(10, d)) - step * Math.pow(10, d)) < 1e-9) return d; }
-    return 10;
-  }
-  function ticksForStep(min, max, step) {
-    var lo = Math.floor(min / step + 1e-9), hi = Math.ceil(max / step - 1e-9);
-    if (hi === lo) hi = lo + 1;
-    var d = decimalsFor(step), ticks = [];
-    for (var k = lo; k <= hi; k++) ticks.push(Number((k * step).toFixed(d)));
-    return { ticks: ticks, min: ticks[0], max: ticks[ticks.length - 1], step: step, decimals: d };
-  }
-  function niceStep(range, count) {
-    var raw = range / Math.max(1, count - 1);
-    if (!(raw > 0) || !Number.isFinite(raw)) return 1;
-    var p = Math.pow(10, Math.floor(Math.log10(raw))), best = null, bd = Infinity;
-    [1, 2, 2.5, 5, 10].forEach(function (m) {
-      var dist = Math.abs(Math.log(m * p / raw));
-      if (dist < bd) { bd = dist; best = m * p; }
-    });
-    return best;
-  }
-  // Standard nice-number ticks (steps 1, 2, 2.5, 5 x 10^k); the domain grows to the nice bounds.
-  function niceTicks(min, max, count) {
-    count = count || 5;
-    if (!(max > min)) { var c = isNum(min) ? min : 0; min = c - 0.5; max = c + 0.5; }
-    return ticksForStep(min, max, niceStep(max - min, count));
-  }
-  function fmtTick(v, d) { return v === 0 ? '0' : v.toFixed(d); }
-
-  function computeStats(values) {
-    var v = (values || []).filter(isNum);
-    if (!v.length) return { rms: 0, maxAbs: 0, mean: 0, n: 0 };
-    var sum = 0, sq = 0, maxAbs = 0;
-    v.forEach(function (x) { sum += x; sq += x * x; if (Math.abs(x) > maxAbs) maxAbs = Math.abs(x); });
-    return { rms: Math.sqrt(sq / v.length), maxAbs: maxAbs, mean: sum / v.length, n: v.length };
-  }
-
-  function renderLineChart(opts) {
-    var width = opts.width || 480, height = opts.height || 290;
-    var series = (opts.series || []).map(function (s) {
-      var xs = s.x || opts.x || [];
-      var pts = [];
-      for (var i = 0; i < s.values.length; i++) {
-        pts.push(isNum(xs[i]) && isNum(s.values[i]) ? { x: xs[i], y: s.values[i] } : null);
-      }
-      return { label: s.label, role: s.role, pts: pts };
-    });
-    var xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity, any = false;
-    series.forEach(function (s) {
-      s.pts.forEach(function (p) {
-        if (!p) return;
-        any = true;
-        if (p.x < xmin) xmin = p.x; if (p.x > xmax) xmax = p.x;
-        if (p.y < ymin) ymin = p.y; if (p.y > ymax) ymax = p.y;
-      });
-    });
-    if (!any) return '';
-    if (xmax === xmin) { xmin -= 0.5; xmax += 0.5; }
-    if (ymax === ymin) { ymin -= 0.5; ymax += 0.5; }
-    var xt = niceTicks(xmin, xmax, 5), yt = niceTicks(ymin, ymax, 5);
-    if (opts.equalAspect) {
-      var st = Math.max(xt.step, yt.step);
-      xt = ticksForStep(xmin, xmax, st); yt = ticksForStep(ymin, ymax, st);
-    }
-    if (opts.equalAspect) { xmin = xt.min; xmax = xt.max; }
-    else {
-      // x domain stays at the data extent; nice ticks sit inside it.
-      xt = niceTicks(xmin, xmax, 7);
-      xt = { ticks: xt.ticks.filter(function (t) { return t >= xmin - 1e-9 && t <= xmax + 1e-9; }), decimals: xt.decimals };
-    }
-    ymin = yt.min; ymax = yt.max;
-
-    var L = 74, R = 14, T = 40, B = 52;
-    var pw = width - L - R, ph = height - T - B;
-    var cx = L, cy = T, sx = pw / (xmax - xmin), sy = ph / (ymax - ymin);
-    if (opts.equalAspect) {
-      var k = Math.min(sx, sy);
-      var usedW = k * (xmax - xmin), usedH = k * (ymax - ymin);
-      cx = L + (pw - usedW) / 2; cy = T + (ph - usedH) / 2;
-      sx = sy = k; pw = usedW; ph = usedH;
-    }
-    function px(x) { return r1(cx + (x - xmin) * sx); }
-    function py(y) { return r1(cy + ph - (y - ymin) * sy); }
-
-    var out = [];
-    out.push('<svg xmlns="http://www.w3.org/2000/svg" class="chart" viewBox="0 0 ' + width + ' ' + height +
-      '" width="' + width + '" height="' + height + '" role="img" aria-label="' + esc(opts.title || '') + '"' +
-      ' data-x="' + [xmin, cx, sx].join(',') + '" data-y="' + [ymin, cy, ph, sy].join(',') + '">');
-    if (opts.title) out.push('<title>' + esc(opts.title) + '</title>');
-
-    yt.ticks.forEach(function (yv) {
-      var yy = py(yv);
-      out.push('<line class="grid" x1="' + r1(cx) + '" y1="' + yy + '" x2="' + r1(cx + pw) + '" y2="' + yy + '"/>');
-      out.push('<text class="tick" x="' + r1(cx - 6) + '" y="' + r1(yy + 4) + '" text-anchor="end">' + esc(fmtTick(yv, yt.decimals)) + '</text>');
-    });
-    xt.ticks.forEach(function (xv) {
-      var xx = px(xv);
-      out.push('<line class="tick-mark" x1="' + xx + '" y1="' + r1(cy + ph) + '" x2="' + xx + '" y2="' + r1(cy + ph + 4) + '"/>');
-      out.push('<text class="tick" x="' + xx + '" y="' + r1(cy + ph + 19) + '" text-anchor="middle">' + esc(fmtTick(xv, xt.decimals)) + '</text>');
-    });
-    if (ymin < 0 && ymax > 0) {
-      out.push('<line class="zero" x1="' + r1(cx) + '" y1="' + py(0) + '" x2="' + r1(cx + pw) + '" y2="' + py(0) + '"/>');
-    }
-    out.push('<line class="axis" x1="' + r1(cx) + '" y1="' + r1(cy) + '" x2="' + r1(cx) + '" y2="' + r1(cy + ph) + '"/>');
-    out.push('<line class="axis" x1="' + r1(cx) + '" y1="' + r1(cy + ph) + '" x2="' + r1(cx + pw) + '" y2="' + r1(cy + ph) + '"/>');
-
-    series.forEach(function (s) {
-      var d = '', pen = false;
-      s.pts.forEach(function (p) {
-        if (!p) { pen = false; return; }
-        d += (pen ? ' L ' : (d ? ' M ' : 'M ')) + px(p.x) + ' ' + py(p.y);
-        pen = true;
-      });
-      // data-pts carries the raw values so js/interact.js can drive the crosshair readout.
-      var raw = s.pts.filter(Boolean).map(function (p) { return p.x + ',' + p.y; }).join(';');
-      if (d) out.push('<path class="series series--' + esc(s.role) + '" data-label="' + esc(s.label) + '" data-pts="' + raw + '" d="' + d + '" fill="none"/>');
-    });
-
-    if (opts.xLabel) out.push('<text class="axis-label" x="' + r1(L + (width - L - R) / 2) + '" y="' + (height - 6) + '" text-anchor="middle">' + esc(opts.xLabel) + '</text>');
-    if (opts.yLabel) {
-      var ly = r1(T + (height - T - B) / 2);
-      out.push('<text class="axis-label" transform="translate(12 ' + ly + ') rotate(-90)" text-anchor="middle">' + esc(opts.yLabel) + '</text>');
-    }
-
-    // legend
-    var lx = L;
-    series.forEach(function (s) {
-      out.push('<rect class="swatch swatch--' + esc(s.role) + '" x="' + lx + '" y="12" width="14" height="4"/>');
-      out.push('<text class="legend" x="' + (lx + 20) + '" y="18">' + esc(s.label) + '</text>');
-      lx += 20 + String(s.label).length * 8.4 + 18;
-    });
-
-    out.push('</svg>');
-    return out.join('');
-  }
-
-  return { niceTicks: niceTicks, computeStats: computeStats, renderLineChart: renderLineChart };
-});
+export function parse(text) { const [head, ...rows] = text.trim().split(/\r?\n/).map(l => l.split(',')); return rows.map(r => Object.fromEntries(head.map((h, i) => [h, +r[i]]))); }
+const pathOf = pts => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
+export function trackingChart(rows, W) {
+  rows = rows.filter(r => r.s_m >= 10); const H = Math.max(230, W * .4), L = 62, B = 44, max = rows.at(-1).s_m, x = s => L + (s - 10) / (max - 10) * (W - L - 14), y = e => 24 + (.18 - e) / .2 * (H - B - 24);
+  const line = (k, c, w) => `<path d="${pathOf(rows.map(r => [x(r.s_m), y(r[k])]))}" stroke="${c}" stroke-width="${w}"/>`, peak = k => rows.reduce((a, r) => r[k] > a[k] ? r : a);
+  const a = peak('cte_stanley_m'), b = peak('cte_lqr_m');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Error along the road. Stanley peaks at 0.161 metres, LQR at 0.044 metres.">${[0, .05, .1, .15].map(v => `<path class="grid" d="M${L} ${y(v)}H${W - 14}"/><text x="${L - 10}" y="${y(v) + 5}" text-anchor="end">${v * 100}${v === .15 ? ' cm' : ''}</text>`).join('')}${[100, 200, 300].map(v => `<text x="${x(v)}" y="${H - 12}" text-anchor="middle">${v} m</text>`).join('')}${line('cte_stanley_m', 'var(--grey)', 3)}${line('cte_lqr_m', 'var(--act)', 4)}<text class="k" x="${x(a.s_m) + 16}" y="${y(a.cte_stanley_m)}" fill="var(--soft)">Stanley</text><text class="k" x="${x(b.s_m) - 4}" y="${y(b.cte_lqr_m) - 12}" fill="var(--act)" text-anchor="middle">LQR</text></svg>`;
+}
+export function loopChart(rows, W) {
+  const small = W < 600, k = small ? W / 6.4 : 96, H = small ? k * 6 + 110 : 620, X = v => (small ? k * 2.9 : 440) + v * k, Y = v => (small ? k * 2.7 + 100 : 262) - v * k;
+  const line = (a, c, w, more = '') => `<path d="${pathOf(rows.map(r => [X(r[a + '_x']), Y(r[a + '_y'])]))}" stroke="${c}" stroke-width="${w}" ${more}/>`;
+  const key = [['Where it really was', 'var(--ink)', '2 7'], ['Wheel odometry', 'var(--grey)', ''], ['With the filter', 'var(--act)', '']];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Three paths around a loop. The filtered path lies on the true one, the odometry drifts away.">${line('odom', 'var(--grey)', 3)}${line('ekf', 'var(--act)', 4)}${line('gt', 'var(--ink)', 2.5, 'stroke-dasharray="2 7" stroke-linecap="round"')}<path d="M${small ? 4 : X(-3)} ${H - 14}h${k}" stroke="var(--ink)" stroke-width="3"/><text x="${small ? 4 : X(-3)}" y="${H - 24}">1 m</text>${key.map(([t, c, d], i) => `<path d="M${small ? 4 : W - 210} ${(small ? 14 : 34) + i * (small ? 26 : 34)}h34" stroke="${c}" stroke-width="4" stroke-dasharray="${d}" stroke-linecap="round"/><text class="k" x="${small ? 48 : W - 166}" y="${(small ? 20 : 40) + i * (small ? 26 : 34)}">${t}</text>`).join('')}</svg>`;
+}
+export function runsChart(rows, W) {
+  const H = Math.max(240, W * .38), L = 46, B = 44, x = r => L + 14 + (r - 1) / 17 * (W - L - 34), y = v => 20 + (520 - v) / 520 * (H - B - 20), small = W < 600;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Best average score of each run. Runs 1 to 16 stay below 475. Runs 17 and 18 reach 500.">${[0, 250].map(v => `<path class="grid" d="M${L} ${y(v)}H${W}"/><text x="${L - 10}" y="${y(v) + 5}" text-anchor="end">${v}</text>`).join('')}<path d="M${L} ${y(475)}H${W}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 7"/><text x="${L - 10}" y="${y(475) + 5}" text-anchor="end">475</text><text class="k" x="${L + 4}" y="${y(475) - 9}">Solved above this line</text>${rows.map(r => { const ok = r.avg100 >= 475; return `<circle cx="${x(r.run)}" cy="${y(r.avg100)}" r="${(ok ? 8 : 6) * (small ? .75 : 1)}" fill="${ok ? 'var(--act)' : 'none'}" stroke="${ok ? 'var(--act)' : 'var(--grey)'}" stroke-width="3"/>`; }).join('')}${[1, 6, 12, 17].map(v => `<text x="${x(v)}" y="${H - 12}" text-anchor="middle">${v === 1 ? 'Run 1' : v}</text>`).join('')}</svg>`;
+}
